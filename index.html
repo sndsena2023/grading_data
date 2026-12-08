@@ -405,13 +405,26 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">ควบคุมการล็อกผลการเรียนรายชั้นปี (ป.1–ป.6)</h2>
-            <p class="text-xs text-slate-500">เมื่อล็อกชั้นปีแล้ว ครูประจำชั้นจะไม่สามารถแก้ไขคะแนนของชั้นปีนั้นได้ มีเพียง Admin เท่านั้นที่แก้ไขหรือปลดล็อกได้</p>
+            <h2 class="text-base font-bold text-slate-900">กำหนดปีการศึกษาและล็อกผลการเรียนรายชั้นปี (ป.1–ป.6)</h2>
+            <p class="text-xs text-slate-500">Admin เป็นผู้กำหนดปีการศึกษาปัจจุบันให้ทุกห้อง ครูประจำชั้นจะไม่สามารถพิมพ์เปลี่ยนปีการศึกษาเองได้เพื่อป้องกันความผิดพลาด</p>
           </div>
           <button type="button" id="btn-admin-bulk-add" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
             <i data-lucide="users" class="w-4 h-4"></i>
             <span>เพิ่มรายชื่อนักเรียนหลายคน (Excel/CSV)</span>
           </button>
+        </div>
+        <div class="mb-4 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-sm font-bold text-indigo-950">
+            <i data-lucide="calendar" class="w-4 h-4 text-indigo-600"></i>
+            <span>ปีการศึกษาปัจจุบันของโรงเรียน (พ.ศ.):</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="admin-global-academic-year" type="text" maxlength="4" value="2569" class="w-24 px-3 py-1.5 text-sm font-bold text-center rounded-lg border border-indigo-300 bg-white tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="btn-admin-save-academic-year" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              <span>กำหนดปีการศึกษาให้ทุกชั้น</span>
+            </button>
+          </div>
         </div>
         <div id="admin-locks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
@@ -632,6 +645,7 @@
         dashFilterRoom: 'all',
         students: [],
         teachers: [],
+        currentAcademicYear: '2569',
         yearLocks: {}, // { 1: true, 2: true, ... }
         auditLogs: [],
         promoteAssignments: {} // { studentId: nextRoom }
@@ -776,6 +790,7 @@
             apiUrl: state.apiUrl,
             students: state.students,
             teachers: state.teachers,
+            currentAcademicYear: state.currentAcademicYear,
             yearLocks: state.yearLocks,
             auditLogs: state.auditLogs
           }));
@@ -792,6 +807,7 @@
               state.apiUrl = (p.apiUrl !== undefined && p.apiUrl !== '') ? p.apiUrl : DEFAULT_APPS_SCRIPT_URL;
               state.students = p.students;
               state.teachers = p.teachers || buildDefaultTeachers();
+              state.currentAcademicYear = p.currentAcademicYear || '2569';
               state.yearLocks = p.yearLocks || { 1: true, 2: true, 3: false, 4: false, 5: false, 6: false };
               state.auditLogs = p.auditLogs || [];
               return;
@@ -827,6 +843,7 @@
         const locksMap = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
         (data.yearLocks || []).forEach(function (l) {
           locksMap[Number(l.grade_level)] = (l.is_locked === true || String(l.is_locked) === 'true');
+          if (l.academic_year) state.currentAcademicYear = String(l.academic_year);
         });
         state.yearLocks = locksMap;
 
@@ -1276,8 +1293,17 @@
 
         const yObj = stu.years[state.activeGrade];
         const yStat = sum.yearStats[state.activeGrade];
-        document.getElementById('entry-academic-year').value = yObj.academicYear || '';
-        document.getElementById('entry-academic-year').disabled = !perm.editable;
+        const isAdminUser = state.currentUser && state.currentUser.role === 'admin';
+        const displayYear = (Number(state.activeGrade) === Number(stu.current_grade) && state.currentAcademicYear)
+          ? state.currentAcademicYear
+          : (yObj.academicYear || state.currentAcademicYear);
+        if (Number(state.activeGrade) === Number(stu.current_grade) && state.currentAcademicYear) {
+          yObj.academicYear = state.currentAcademicYear;
+        }
+        const ayInput = document.getElementById('entry-academic-year');
+        ayInput.value = displayYear || '';
+        ayInput.disabled = !(perm.editable && isAdminUser);
+        ayInput.title = isAdminUser ? 'แก้ไขปีการศึกษาได้ (สิทธิ์ Admin)' : 'กำหนดโดย Admin (ครูประจำชั้นไม่สามารถแก้ไขได้)';
         document.getElementById('btn-save-grades').disabled = !perm.editable;
         document.getElementById('entry-table-title').textContent = 'ผลการเรียนชั้น ป.' + state.activeGrade + ' — ' + stu.name + ' (รหัส ' + stu.student_id + ')';
         document.getElementById('entry-total-hours').textContent = yStat.totalHours + ' ชม./ปี';
@@ -1457,6 +1483,8 @@
       }
 
       function renderAdmin() {
+        const ayGlobalInput = document.getElementById('admin-global-academic-year');
+        if (ayGlobalInput) ayGlobalInput.value = state.currentAcademicYear || '2569';
         // Year Lock Cards
         const grid = document.getElementById('admin-locks-grid');
         grid.innerHTML = GRADES.map(function (g) {
@@ -1889,6 +1917,37 @@
           saveSession();
           renderAll();
           showToast('เข้าสู่ระบบสำเร็จ: ' + found.fullName);
+        });
+
+        // Admin Set Global Academic Year
+        document.getElementById('btn-admin-save-academic-year').addEventListener('click', async function () {
+          const ay = document.getElementById('admin-global-academic-year').value.trim();
+          if (!/^(25|26)\d{2}$/.test(ay)) {
+            showToast('กรุณาระบุปีการศึกษา พ.ศ. 4 หลักให้ถูกต้อง (เช่น 2569)');
+            return;
+          }
+          state.currentAcademicYear = ay;
+          state.students.forEach(function (s) {
+            const g = Number(s.current_grade);
+            if (s.years && s.years[g]) s.years[g].academicYear = ay;
+          });
+          state.auditLogs.unshift({
+            timestamp: new Date().toLocaleString('th-TH'),
+            actor: state.currentUser.username,
+            detail: 'กำหนดปีการศึกษาปัจจุบันของโรงเรียนเป็น พ.ศ. ' + ay
+          });
+          saveLocal();
+          if (state.apiUrl) {
+            try {
+              await callSheetsApi({ action: 'setAcademicYear', academicYear: ay });
+              showToast('กำหนดปีการศึกษา พ.ศ. ' + ay + ' และบันทึกลง Google Sheets แล้ว');
+            } catch (err) {
+              showToast('บันทึกในเครื่องแล้ว (ซิงก์ Sheets ไม่สำเร็จ: ' + err.message + ')');
+            }
+          } else {
+            showToast('กำหนดปีการศึกษาปัจจุบันเป็น พ.ศ. ' + ay + ' เรียบร้อยแล้ว');
+          }
+          renderAdmin();
         });
 
         // Save Teacher / Change Password Form
