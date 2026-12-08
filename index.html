@@ -77,12 +77,8 @@
           <div class="flex justify-between"><span>ครูประจำชั้น ป.6/1:</span><code class="font-bold text-emerald-700">t6_1 / 123456</code></div>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-          <span id="gate-mode-badge" class="font-semibold text-amber-700">โหมดทดลอง (ในเครื่อง)</span>
-          <button type="button" id="btn-gate-api-config" class="font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1">
-            <i data-lucide="database" class="w-3.5 h-3.5"></i>
-            <span>ตั้งค่าเชื่อมต่อ Google Sheets</span>
-          </button>
+        <div class="pt-2 border-t border-slate-100 text-center text-xs">
+          <span id="gate-mode-badge" class="font-semibold text-emerald-700">เชื่อมต่อ Google Sheets พร้อมใช้งาน</span>
         </div>
       </form>
     </div>
@@ -109,12 +105,8 @@
           </div>
         </div>
 
-        <!-- Right Controls: Connection Mode + User/Role -->
+        <!-- Right Controls: User/Role + Logout -->
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btn-open-api-config" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition">
-            <i data-lucide="database" class="w-3.5 h-3.5"></i>
-            <span id="api-status-label">โหมดทดลอง (Demo)</span>
-          </button>
 
           <div class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-800">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
@@ -443,6 +435,34 @@
             </thead>
             <tbody id="admin-teachers-tbody" class="divide-y divide-slate-100"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Google Sheets Connection & Security Guard (Admin Only) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">การเชื่อมต่อ Google Sheets และระบบป้องกันข้อมูล (เฉพาะ Admin)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">จัดการ Web App API URL และตรวจสอบมาตรการป้องกันการลบหรือแก้ไขผลการเรียนโดยไม่ได้รับอนุญาต</p>
+          </div>
+          <button type="button" id="btn-open-api-config" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-bold transition self-start sm:self-auto shrink-0">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span id="api-status-label">เชื่อมต่อ Google Sheets</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 font-medium">
+            <strong>ตรวจสิทธิ์ฝั่ง Server ทุกคำสั่ง:</strong> เช็กห้องเรียนและสถานะบัญชีจริงจากแท็บ Teachers ทุกครั้ง
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 font-medium">
+            <strong>ป้องกันการแกล้งลบคะแนน:</strong> บล็อกไม่ให้ครูลบรายวิชาหรือเคลียร์คะแนนที่เคยบันทึกแล้ว
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 font-medium">
+            <strong>บันทึกประวัติ (Audit Log):</strong> เก็บชื่อผู้แก้ ค่าเดิม→ค่าใหม่ และเวลาทุกครั้งที่มีการแก้คะแนน
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 font-medium">
+            <strong>กันข้อมูลชนกัน (LockService):</strong> จัดคิวการบันทึกอัตโนมัติเมื่อครู 18 ห้องกรอกพร้อมกัน
+          </div>
         </div>
       </div>
 
@@ -1588,11 +1608,7 @@
           showToast('ออกจากระบบเรียบร้อยแล้ว');
         });
 
-        // Open API config from Login Gate
-        document.getElementById('btn-gate-api-config').addEventListener('click', function () {
-          document.getElementById('input-api-url').value = state.apiUrl || '';
-          openModal('modal-api-config');
-        });
+
 
         // Dashboard filters
         document.getElementById('dash-filter-grade').addEventListener('change', function (e) {
