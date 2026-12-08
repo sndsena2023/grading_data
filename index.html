@@ -139,6 +139,10 @@
           <i data-lucide="shuffle" class="w-4 h-4"></i>
           <span>เลื่อนชั้น &amp; คละห้อง</span>
         </button>
+        <button type="button" data-tab="subjects" class="nav-tab admin-only inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>จัดการรายวิชา ป.1–ป.6</span>
+        </button>
         <button type="button" data-tab="admin" class="nav-tab admin-only inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition">
           <i data-lucide="settings" class="w-4 h-4"></i>
           <span>จัดการสิทธิ์ &amp; ล็อกชั้นปี</span>
@@ -400,6 +404,51 @@
       </div>
     </section>
 
+    <!-- TAB 4.5: MANAGE SUBJECTS ป.1-ป.6 (ADMIN ONLY) -->
+    <section id="view-subjects" class="tab-view hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">จัดการโครงสร้างรายวิชา ป.1–ป.6 (เฉพาะ Admin)</h2>
+            <p class="text-xs text-slate-500">ปรับรหัสวิชา ชื่อรายวิชา ประเภท และชั่วโมงเรียนต่อปี แล้วบันทึกลงแท็บ Subjects ใน Google Sheets เพื่อให้ครูทั้ง 18 ห้องใช้ตรงกัน</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-subj-add-row" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>เพิ่มรายวิชาใหม่</span>
+            </button>
+            <button type="button" id="btn-subj-save-grade" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>บันทึกรายวิชาลง Google Sheets</span>
+            </button>
+          </div>
+        </div>
+        <div id="subjects-grade-pills" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <span id="subjects-table-heading" class="text-sm font-bold text-slate-800">รายวิชาชั้น ป.1</span>
+          <span id="subjects-hours-summary" class="text-xs font-bold text-indigo-700 tabular-nums">รวม 0 ชม./ปี</span>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[760px] text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <th class="py-2.5 px-3 w-28">รหัสวิชา</th>
+                <th class="py-2.5 px-3">ชื่อรายวิชา</th>
+                <th class="py-2.5 px-3 w-52">กลุ่มสาระการเรียนรู้</th>
+                <th class="py-2.5 px-3 w-32">ประเภท</th>
+                <th class="py-2.5 px-3 w-24 text-center">ชม./ปี</th>
+                <th class="py-2.5 px-3 w-14 text-center">ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="subjects-editor-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 5: ADMIN LOCKS, TEACHERS & BULK ADD -->
     <section id="view-admin" class="tab-view hidden space-y-6">
       <!-- Year Lock Control -->
@@ -427,6 +476,18 @@
             </button>
           </div>
         </div>
+        <!-- Temporary Teacher Backfill Permission Toggle (for Year 1) -->
+        <div id="admin-backfill-card" class="mb-4 p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="history" class="w-4 h-4 text-indigo-600"></i>
+              <span>โหมดเปิดสิทธิ์ชั่วคราว: อนุญาตครูประจำชั้นกรอกคะแนนย้อนหลัง (สำหรับปีแรก)</span>
+            </div>
+            <p id="admin-backfill-desc" class="text-xs text-slate-600 mt-0.5"></p>
+          </div>
+          <button type="button" id="btn-toggle-backfill" class="px-4 py-2 rounded-lg text-xs font-bold transition shrink-0 self-start sm:self-auto"></button>
+        </div>
+
         <div id="admin-locks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
@@ -480,11 +541,22 @@
         </div>
       </div>
 
-      <!-- Audit Log -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <h2 class="text-base font-bold text-slate-900 mb-1">ประวัติการดำเนินการของ Admin (Audit Log)</h2>
-        <p class="text-xs text-slate-500 mb-3">บันทึกการล็อกชั้นปี การเลื่อนชั้นคละห้อง และการแก้ไขคะแนนย้อนหลังโดย Admin</p>
-        <div id="admin-audit-list" class="space-y-2 max-h-60 overflow-y-auto table-scroll text-xs"></div>
+      <!-- Comprehensive Audit Log (All Users) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">ประวัติการดำเนินการของทุกผู้ใช้ (Full Audit Log)</h2>
+            <p class="text-xs text-slate-500">บันทึกทุกการล็อกอิน การแก้คะแนน (ค่าเดิม→ค่าใหม่) การพยายามเข้าถึงที่ถูกบล็อก และคำสั่งของ Admin</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="audit-filter-input" type="text" placeholder="ค้นหาชื่อผู้ใช้ / รหัสเด็ก / เหตุการณ์..." class="w-56 rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="btn-export-audit-csv" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>CSV</span>
+            </button>
+          </div>
+        </div>
+        <div id="admin-audit-list" class="space-y-2 max-h-80 overflow-y-auto table-scroll text-xs"></div>
       </div>
     </section>
   </main>
@@ -675,6 +747,9 @@
         students: [],
         teachers: [],
         currentAcademicYear: '2569',
+        allowTeacherBackfill: false,
+        activeSubjectGrade: 1,
+        curriculumByGrade: {},
         yearLocks: {}, // { 1: true, 2: true, ... }
         auditLogs: [],
         promoteAssignments: {} // { studentId: nextRoom }
@@ -718,6 +793,15 @@
         if (v === '1') return 'ผ่าน (1)';
         if (v === '0') return 'ไม่ผ่าน (0)';
         return '-';
+      }
+
+      function getCurriculumSubjects(gradeLevel) {
+        if (state.curriculumByGrade && Array.isArray(state.curriculumByGrade[gradeLevel]) && state.curriculumByGrade[gradeLevel].length > 0) {
+          return state.curriculumByGrade[gradeLevel].map(function (s) {
+            return { code: s.code, name: s.name, group: s.group, type: s.type, hours: Number(s.hours) || 40, score: '' };
+          });
+        }
+        return createDefaultSubjects(gradeLevel, null);
       }
 
       function createDefaultSubjects(gradeLevel, baseScore) {
@@ -820,6 +904,8 @@
             students: state.students,
             teachers: state.teachers,
             currentAcademicYear: state.currentAcademicYear,
+            allowTeacherBackfill: state.allowTeacherBackfill,
+            curriculumByGrade: state.curriculumByGrade,
             yearLocks: state.yearLocks,
             auditLogs: state.auditLogs
           }));
@@ -837,6 +923,8 @@
               state.students = p.students;
               state.teachers = p.teachers || buildDefaultTeachers();
               state.currentAcademicYear = p.currentAcademicYear || '2569';
+              state.allowTeacherBackfill = Boolean(p.allowTeacherBackfill);
+              state.curriculumByGrade = p.curriculumByGrade || {};
               state.yearLocks = p.yearLocks || { 1: true, 2: true, 3: false, 4: false, 5: false, 6: false };
               state.auditLogs = p.auditLogs || [];
               return;
@@ -881,12 +969,42 @@
           state.teachers = data.teachers;
         }
 
-        // Map auditLogs
+        // Map settings (allowTeacherBackfill)
+        if (data.settings && data.settings.allowTeacherBackfill !== undefined) {
+          state.allowTeacherBackfill = Boolean(data.settings.allowTeacherBackfill);
+        }
+
+        // Map school curriculum subjects from Subjects sheet
+        if (Array.isArray(data.subjects) && data.subjects.length > 0) {
+          const byG = {};
+          data.subjects.forEach(function (row) {
+            const g = Number(row.grade_level);
+            if (!byG[g]) byG[g] = [];
+            byG[g].push({
+              code: String(row.code || ''),
+              name: String(row.name || ''),
+              group: String(row.group || 'เพิ่มเติมอื่น ๆ'),
+              type: String(row.type || 'core'),
+              hours: Number(row.hours) || 40,
+              sort_order: Number(row.sort_order) || 99
+            });
+          });
+          Object.keys(byG).forEach(function (k) {
+            byG[k].sort(function (a, b) { return a.sort_order - b.sort_order; });
+          });
+          state.curriculumByGrade = byG;
+        }
+
+        // Map rich auditLogs (All users)
         if (Array.isArray(data.auditLogs)) {
           state.auditLogs = data.auditLogs.map(function (a) {
             return {
               timestamp: a.timestamp ? new Date(a.timestamp).toLocaleString('th-TH') : '-',
               actor: a.actor_username || '-',
+              role: a.actor_role || 'user',
+              action: a.action || '',
+              studentId: a.student_id || '-',
+              gradeLevel: a.grade_level || '-',
               detail: a.detail || a.action || ''
             };
           });
@@ -915,6 +1033,11 @@
           const sid = String(s.student_id);
           const startYear = Number(s.start_year) || 2569;
           const years = buildYearsForStudent(startYear, 0, null, Number(s.current_room) || 1);
+          GRADES.forEach(function (g) {
+            if (state.curriculumByGrade[g] && state.curriculumByGrade[g].length > 0) {
+              years[g].subjects = getCurriculumSubjects(g);
+            }
+          });
 
           GRADES.forEach(function (g) {
             const gRows = (gradesByStu[sid] && gradesByStu[sid][g]) ? gradesByStu[sid][g] : [];
@@ -989,6 +1112,13 @@
           return { editable: false, reason: 'คุณไม่มีสิทธิ์แก้ไขนักเรียนต่างห้อง' };
         }
         if (Number(gradeLevel) !== myG) {
+          if (state.allowTeacherBackfill && Number(gradeLevel) < myG) {
+            return {
+              editable: true,
+              isAdminOverride: false,
+              reason: 'โหมดเปิดสิทธิ์ชั่วคราว (กรอกย้อนหลังปีแรก): ครูประจำชั้น ป.' + myG + '/' + myR + ' สามารถกรอกคะแนนชั้น ป.' + gradeLevel + ' ได้ชั่วคราว (ทุกการแก้ไขถูกบันทึกใน Audit Log)'
+            };
+          }
           return { editable: false, reason: 'ชั้น ป.' + gradeLevel + ' เป็นผลการเรียนย้อนหลัง/ต่างชั้น — ครูประจำชั้น ป.' + myG + '/' + myR + ' ดูได้อย่างเดียว หากต้องแก้ไขกรุณาติดต่อ Admin' };
         }
         if (isLocked) {
@@ -1141,7 +1271,7 @@
           if (isAdmin) el.classList.remove('hidden');
           else el.classList.add('hidden');
         });
-        if (!isAdmin && (state.activeTab === 'promote' || state.activeTab === 'admin')) {
+        if (!isAdmin && (state.activeTab === 'promote' || state.activeTab === 'admin' || state.activeTab === 'subjects')) {
           state.activeTab = 'dashboard';
         }
 
@@ -1511,9 +1641,136 @@
           'ทั้งหมด ' + candidates.length + ' คน → ป.' + nextGrade + '/1 (' + counts[1] + ' คน), ป.' + nextGrade + '/2 (' + counts[2] + ' คน), ป.' + nextGrade + '/3 (' + counts[3] + ' คน)';
       }
 
+      const SUBJECT_GROUPS = [
+        'ภาษาไทย', 'คณิตศาสตร์', 'วิทยาศาสตร์และเทคโนโลยี',
+        'สังคมศึกษา ศาสนา และวัฒนธรรม', 'สุขศึกษาและพลศึกษา',
+        'ศิลปะ', 'การงานอาชีพ', 'ภาษาต่างประเทศ', 'เพิ่มเติมอื่น ๆ'
+      ];
+
+      function ensureCurriculumInit() {
+        GRADES.forEach(function (g) {
+          if (!state.curriculumByGrade[g] || state.curriculumByGrade[g].length === 0) {
+            state.curriculumByGrade[g] = createDefaultSubjects(g, null).map(function (s) {
+              return { code: s.code, name: s.name, group: s.group, type: s.type, hours: s.hours };
+            });
+          }
+        });
+      }
+
+      function renderSubjects() {
+        ensureCurriculumInit();
+        const g = state.activeSubjectGrade || 1;
+        const pillsEl = document.getElementById('subjects-grade-pills');
+        pillsEl.innerHTML = GRADES.map(function (lv) {
+          const active = lv === g;
+          const cnt = (state.curriculumByGrade[lv] || []).length;
+          return '<button type="button" data-subj-grade="' + lv + '" class="subj-grade-pill px-3.5 py-1.5 rounded-xl border text-xs font-bold transition ' +
+            (active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100') + '">' +
+            'ป.' + lv + ' (' + cnt + ' วิชา)</button>';
+        }).join('');
+
+        pillsEl.querySelectorAll('.subj-grade-pill').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.activeSubjectGrade = Number(b.getAttribute('data-subj-grade'));
+            renderSubjects();
+            refreshIcons();
+          });
+        });
+
+        const list = state.curriculumByGrade[g] || [];
+        let totalHrs = 0;
+        list.forEach(function (s) { totalHrs += Number(s.hours) || 0; });
+        document.getElementById('subjects-table-heading').textContent = 'โครงสร้างรายวิชา ชั้นประถมศึกษาปีที่ ' + g;
+        document.getElementById('subjects-hours-summary').textContent = 'รวมเวลาเรียน ' + totalHrs.toLocaleString('th-TH') + ' ชม./ปี';
+
+        const tbody = document.getElementById('subjects-editor-tbody');
+        tbody.innerHTML = list.map(function (sub, idx) {
+          const grpOpts = SUBJECT_GROUPS.map(function (gr) {
+            return '<option value="' + escapeHtml(gr) + '"' + (sub.group === gr ? ' selected' : '') + '>' + escapeHtml(gr) + '</option>';
+          }).join('');
+          return '<tr data-sidx="' + idx + '" class="hover:bg-slate-50">' +
+            '<td class="py-2 px-3"><input type="text" data-sfield="code" value="' + escapeHtml(sub.code) + '" class="subj-edit-inp w-24 px-2 py-1 text-xs font-bold rounded border border-slate-300 tabular-nums" /></td>' +
+            '<td class="py-2 px-3"><input type="text" data-sfield="name" value="' + escapeHtml(sub.name) + '" class="subj-edit-inp w-full px-2 py-1 text-xs font-medium rounded border border-slate-300" /></td>' +
+            '<td class="py-2 px-3"><select data-sfield="group" class="subj-edit-inp w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white">' + grpOpts + '</select></td>' +
+            '<td class="py-2 px-3"><select data-sfield="type" class="subj-edit-inp w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white"><option value="core"' + (sub.type === 'core' ? ' selected' : '') + '>พื้นฐาน</option><option value="additional"' + (sub.type === 'additional' ? ' selected' : '') + '>เพิ่มเติม</option></select></td>' +
+            '<td class="py-2 px-3 text-center"><input type="number" data-sfield="hours" min="10" max="400" step="10" value="' + escapeHtml(sub.hours) + '" class="subj-edit-inp w-20 px-2 py-1 text-xs text-center font-bold rounded border border-slate-300 tabular-nums" /></td>' +
+            '<td class="py-2 px-3 text-center"><button type="button" data-del-sidx="' + idx + '" class="btn-del-subj-row p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>' +
+          '</tr>';
+        }).join('');
+
+        tbody.querySelectorAll('.subj-edit-inp').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            const tr = inp.closest('tr');
+            const idx = Number(tr.getAttribute('data-sidx'));
+            const f = inp.getAttribute('data-sfield');
+            list[idx][f] = f === 'hours' ? (Number(inp.value) || 40) : inp.value.trim();
+            let hrs = 0; list.forEach(function (s) { hrs += Number(s.hours) || 0; });
+            document.getElementById('subjects-hours-summary').textContent = 'รวมเวลาเรียน ' + hrs.toLocaleString('th-TH') + ' ชม./ปี';
+          });
+        });
+
+        tbody.querySelectorAll('.btn-del-subj-row').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = Number(btn.getAttribute('data-del-sidx'));
+            list.splice(idx, 1);
+            renderSubjects();
+            refreshIcons();
+          });
+        });
+      }
+
+      function renderAuditLogs() {
+        const q = (document.getElementById('audit-filter-input') ? document.getElementById('audit-filter-input').value : '').trim().toLowerCase();
+        const filtered = state.auditLogs.filter(function (l) {
+          if (!q) return true;
+          const text = [l.actor, l.role, l.action, l.studentId, l.gradeLevel, l.detail, l.timestamp].join(' ').toLowerCase();
+          return text.indexOf(q) !== -1;
+        });
+        const logEl = document.getElementById('admin-audit-list');
+        if (filtered.length === 0) {
+          logEl.innerHTML = '<p class="text-slate-400 py-4 text-center">ไม่พบประวัติการดำเนินการตามคำค้นหา</p>';
+          return;
+        }
+        logEl.innerHTML = filtered.map(function (l) {
+          const isDenied = String(l.action || '').indexOf('DENIED') === 0 || l.action === 'LOGIN_FAILED';
+          const roleBadge = l.role === 'admin'
+            ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold text-[10px]">ADMIN</span>'
+            : (l.role === 'teacher'
+                ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">ครู</span>'
+                : '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">GUEST</span>');
+          const rowCls = isDenied ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200';
+          return '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border rounded-lg px-3 py-2 ' + rowCls + '">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              roleBadge +
+              '<strong class="text-slate-900">' + escapeHtml(l.actor) + '</strong>' +
+              (l.action ? '<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-mono text-slate-600">' + escapeHtml(l.action) + '</span>' : '') +
+              (l.studentId && l.studentId !== '-' ? '<span class="text-indigo-700 font-semibold">รหัส ' + escapeHtml(l.studentId) + '</span>' : '') +
+              '<span class="text-slate-700">' + escapeHtml(l.detail) + '</span>' +
+            '</div>' +
+            '<span class="text-slate-400 shrink-0 tabular-nums text-[11px]">' + escapeHtml(l.timestamp) + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
       function renderAdmin() {
         const ayGlobalInput = document.getElementById('admin-global-academic-year');
         if (ayGlobalInput) ayGlobalInput.value = state.currentAcademicYear || '2569';
+
+        // Backfill Mode Card
+        const bfCard = document.getElementById('admin-backfill-card');
+        const bfDesc = document.getElementById('admin-backfill-desc');
+        const bfBtn = document.getElementById('btn-toggle-backfill');
+        if (state.allowTeacherBackfill) {
+          bfCard.className = 'mb-4 p-4 rounded-xl border border-emerald-300 bg-emerald-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          bfDesc.textContent = 'สถานะ: เปิดใช้งานอยู่ — ครูประจำชั้นสามารถกรอกคะแนนย้อนหลังของนักเรียนในห้องตนเองได้ (ทุกการแก้ไขถูกเก็บใน Audit Log และห้ามลบคะแนนเดิม)';
+          bfBtn.className = 'px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0 self-start sm:self-auto';
+          bfBtn.textContent = 'ปิดสิทธิ์กรอกย้อนหลัง (กลับสู่โหมดปกติ)';
+        } else {
+          bfCard.className = 'mb-4 p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          bfDesc.textContent = 'สถานะ: ปิดอยู่ (โหมดปกติ) — ครูประจำชั้นกรอกได้เฉพาะชั้นปีปัจจุบันของตนเองเท่านั้น';
+          bfBtn.className = 'px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0 self-start sm:self-auto';
+          bfBtn.textContent = 'เปิดสิทธิ์ชั่วคราวให้ครูกรอกย้อนหลัง';
+        }
         // Year Lock Cards
         const grid = document.getElementById('admin-locks-grid');
         grid.innerHTML = GRADES.map(function (g) {
@@ -1581,15 +1838,7 @@
         });
 
         // Audit Logs
-        const logEl = document.getElementById('admin-audit-list');
-        logEl.innerHTML = state.auditLogs.length === 0
-          ? '<p class="text-slate-400">ยังไม่มีประวัติการดำเนินการ</p>'
-          : state.auditLogs.map(function (l) {
-              return '<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">' +
-                '<div><strong class="text-indigo-700">' + escapeHtml(l.actor) + '</strong> • ' + escapeHtml(l.detail) + '</div>' +
-                '<span class="text-slate-400 shrink-0 tabular-nums">' + escapeHtml(l.timestamp) + '</span>' +
-              '</div>';
-            }).join('');
+        renderAuditLogs();
       }
 
       function renderAll() {
@@ -1602,6 +1851,7 @@
         else if (state.activeTab === 'entry') renderGradeEntry();
         else if (state.activeTab === 'porpor1') renderPorPor1();
         else if (state.activeTab === 'promote') renderPromote();
+        else if (state.activeTab === 'subjects') renderSubjects();
         else if (state.activeTab === 'admin') renderAdmin();
         refreshIcons();
       }
@@ -2164,6 +2414,110 @@
           saveSession();
           renderAll();
           showToast('เข้าสู่ระบบสำเร็จ: ' + found.fullName);
+        });
+
+        // Toggle Temporary Teacher Backfill Mode
+        document.getElementById('btn-toggle-backfill').addEventListener('click', async function () {
+          const nextVal = !Boolean(state.allowTeacherBackfill);
+          state.allowTeacherBackfill = nextVal;
+          state.auditLogs.unshift({
+            timestamp: new Date().toLocaleString('th-TH'),
+            actor: state.currentUser.username,
+            role: 'admin',
+            action: 'TOGGLE_BACKFILL_MODE',
+            studentId: '-',
+            gradeLevel: 'ALL',
+            detail: (nextVal ? 'เปิด' : 'ปิด') + 'สิทธิ์ชั่วคราวให้ครูประจำชั้นกรอกคะแนนย้อนหลังได้'
+          });
+          saveLocal();
+          if (state.apiUrl) {
+            try {
+              await callSheetsApi({ action: 'setBackfillMode', enabled: nextVal });
+              showToast((nextVal ? 'เปิด' : 'ปิด') + 'สิทธิ์กรอกย้อนหลังและบันทึกลง Google Sheets แล้ว');
+            } catch (err) {
+              showToast('บันทึกในเครื่องแล้ว (ซิงก์ Sheets ไม่สำเร็จ: ' + err.message + ')');
+            }
+          } else {
+            showToast((nextVal ? 'เปิด' : 'ปิด') + 'สิทธิ์ชั่วคราวให้ครูกรอกคะแนนย้อนหลังแล้ว');
+          }
+          renderAdmin();
+        });
+
+        // Subjects Editor: Add Row & Save to Google Sheets
+        document.getElementById('btn-subj-add-row').addEventListener('click', function () {
+          ensureCurriculumInit();
+          const g = state.activeSubjectGrade || 1;
+          state.curriculumByGrade[g].push({
+            code: 'อ1' + g + '20' + (state.curriculumByGrade[g].length + 1),
+            name: 'รายวิชาเพิ่มเติมใหม่',
+            group: 'เพิ่มเติมอื่น ๆ',
+            type: 'additional',
+            hours: 40
+          });
+          renderSubjects();
+          refreshIcons();
+        });
+
+        document.getElementById('btn-subj-save-grade').addEventListener('click', async function () {
+          ensureCurriculumInit();
+          const g = state.activeSubjectGrade || 1;
+          const list = (state.curriculumByGrade[g] || []).filter(function (s) { return s.code && s.name; });
+          if (list.length === 0) { showToast('กรุณาระบุรหัสและชื่อรายวิชาอย่างน้อย 1 วิชา'); return; }
+          state.curriculumByGrade[g] = list;
+
+          // อัปเดตโครงสร้างรายวิชาให้นักเรียนทุกคนในชั้น ป.g โดยคงคะแนนเดิมที่เคยกรอกไว้
+          state.students.forEach(function (stu) {
+            if (!stu.years || !stu.years[g]) return;
+            const oldScoreByCode = {};
+            (stu.years[g].subjects || []).forEach(function (os) { oldScoreByCode[os.code] = os.score; });
+            stu.years[g].subjects = list.map(function (ns) {
+              return {
+                code: ns.code, name: ns.name, group: ns.group, type: ns.type, hours: Number(ns.hours) || 40,
+                score: oldScoreByCode[ns.code] !== undefined ? oldScoreByCode[ns.code] : ''
+              };
+            });
+          });
+
+          state.auditLogs.unshift({
+            timestamp: new Date().toLocaleString('th-TH'),
+            actor: state.currentUser.username,
+            role: 'admin',
+            action: 'SAVE_SUBJECTS',
+            studentId: '-',
+            gradeLevel: g,
+            detail: 'อัปเดตโครงสร้างรายวิชาชั้น ป.' + g + ' (' + list.length + ' วิชา)'
+          });
+          saveLocal();
+          if (state.apiUrl) {
+            try {
+              await callSheetsApi({ action: 'saveSubjects', gradeLevel: g, subjects: list });
+              showToast('บันทึกรายวิชาชั้น ป.' + g + ' ลง Google Sheets เรียบร้อยแล้ว');
+            } catch (err) {
+              showToast('บันทึกในเครื่องแล้ว (ซิงก์ Sheets ไม่สำเร็จ: ' + err.message + ')');
+            }
+          } else {
+            showToast('บันทึกโครงสร้างรายวิชาชั้น ป.' + g + ' เรียบร้อยแล้ว');
+          }
+          renderSubjects();
+        });
+
+        // Audit Log Filter & CSV Export
+        document.getElementById('audit-filter-input').addEventListener('input', renderAuditLogs);
+        document.getElementById('btn-export-audit-csv').addEventListener('click', function () {
+          const rows = [['วันเวลา', 'ชื่อผู้ใช้', 'บทบาท', 'การกระทำ', 'รหัสนักเรียน', 'ชั้นปี', 'รายละเอียด']];
+          state.auditLogs.forEach(function (l) {
+            rows.push([l.timestamp || '', l.actor || '', l.role || '', l.action || '', l.studentId || '-', l.gradeLevel || '-', l.detail || '']);
+          });
+          const csv = '\uFEFF' + rows.map(function (r) {
+            return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+          }).join('\r\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'AuditLog_โรงเรียนเสนาบดี.csv';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('ส่งออกไฟล์ Audit Log เรียบร้อยแล้ว');
         });
 
         // Admin Set Global Academic Year
