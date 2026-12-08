@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -517,62 +518,84 @@
     </div>
   </div>
 
-  <!-- MODAL: Bulk Add Students -->
+  <!-- MODAL: Bulk Add Students (.xlsx / .csv / Paste) -->
   <div id="modal-bulk-students" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+    <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold text-slate-900">เพิ่มรายชื่อนักเรียนหลายคนพร้อมกัน (Excel / CSV)</h3>
-          <p class="text-xs text-slate-500">วางรายชื่อ 1 บรรทัดต่อ 1 คน พร้อมกำหนดชั้นและห้องเรียนเริ่มต้น</p>
+          <h3 class="text-base font-bold text-slate-900">นำเข้ารายชื่อนักเรียนหลายคน (รองรับไฟล์ Excel .xlsx / .csv)</h3>
+          <p class="text-xs text-slate-500">อิงหัวตาราง: ลำดับที่ | เลขประจำตัว | ชื่อ-สกุล (รองรับแยก 3 ช่อง คำนำหน้า/ชื่อ/สกุล) | เลข ปชช. | วัน/เดือน/ปี เกิด</p>
         </div>
         <button type="button" data-close-modal="modal-bulk-students" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="form-bulk-students" class="flex-1 overflow-y-auto p-5 space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <!-- Grade, Room, Start Year (NO auto-code field) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
           <div>
-            <label for="bulk-grade" class="block text-xs font-bold text-slate-700 mb-1">ชั้นเรียน</label>
-            <select id="bulk-grade" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+            <label for="bulk-grade" class="block text-xs font-bold text-slate-700 mb-1">ชั้นเรียนปัจจุบัน</label>
+            <select id="bulk-grade" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold">
               <option value="1">ป.1</option><option value="2">ป.2</option><option value="3">ป.3</option>
-              <option value="4">ป.4</option><option value="5">ป.5</option><option value="6">ป.6</option>
+              <option value="4">ป.4</option><option value="5">ป.5</option><option value="6" selected>ป.6</option>
             </select>
           </div>
           <div>
-            <label for="bulk-room" class="block text-xs font-bold text-slate-700 mb-1">ห้อง</label>
-            <select id="bulk-room" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
-              <option value="1">ห้อง 1</option><option value="2">ห้อง 2</option><option value="3">ห้อง 3</option>
+            <label for="bulk-room" class="block text-xs font-bold text-slate-700 mb-1">ห้องเรียน</label>
+            <select id="bulk-room" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold">
+              <option value="1">ห้อง 1</option><option value="2">ห้อง 2</option><option value="3" selected>ห้อง 3</option>
             </select>
           </div>
           <div>
-            <label for="bulk-start-year" class="block text-xs font-bold text-slate-700 mb-1">ปีที่เข้า ป.1</label>
-            <input id="bulk-start-year" type="number" value="2569" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm tabular-nums" />
-          </div>
-          <div>
-            <label for="bulk-auto-code" class="block text-xs font-bold text-slate-700 mb-1">รหัสเริ่มต้น</label>
-            <input id="bulk-auto-code" type="number" value="69101" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm tabular-nums" />
+            <label for="bulk-start-year" class="block text-xs font-bold text-slate-700 mb-1">ปีการศึกษาที่เข้า ป.1 (พ.ศ.)</label>
+            <input id="bulk-start-year" type="number" value="2564" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold tabular-nums" />
           </div>
         </div>
 
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="bulk-textarea" class="text-xs font-bold text-slate-700">วางรายชื่อ ("รหัส, ชื่อ-สกุล" หรือเฉพาะ "ชื่อ-สกุล")</label>
-            <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>นำเข้าไฟล์ CSV</span>
-              <input type="file" id="input-bulk-csv" accept=".csv,text/csv,.txt" class="hidden" />
+        <!-- Upload Excel / CSV + Sheet Picker -->
+        <div class="rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-indigo-950">อัปโหลดไฟล์ Excel (.xlsx) หรือ CSV โดยตรง</div>
+              <div class="text-[11px] text-slate-600">แปลงเลขไทย (๐–๙) เป็นเลขอารบิก และตัดแถวสรุปท้ายตารางให้อัตโนมัติ</div>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shadow-sm transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>เลือกไฟล์ Excel / CSV</span>
+              <input type="file" id="input-bulk-csv" accept=".xlsx,.xls,.csv,text/csv,.txt" class="hidden" />
             </label>
           </div>
-          <textarea id="bulk-textarea" rows="5" placeholder="69101, เด็กชายกิตติภพ สุขสันต์&#10;69102, เด็กหญิงณัฐธิดา แสงทอง&#10;เด็กชายปรมินทร์ ใจกล้า" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+
+          <div id="bulk-sheet-picker-wrap" class="hidden pt-2 border-t border-indigo-200/70 flex flex-wrap items-center gap-2">
+            <label for="bulk-sheet-select" class="text-xs font-bold text-indigo-900">เลือกหน้าชีต (Sheet):</label>
+            <select id="bulk-sheet-select" class="rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <span id="bulk-file-name-badge" class="text-[11px] text-slate-500 truncate"></span>
+          </div>
         </div>
 
+        <!-- Optional Paste Area -->
+        <div>
+          <label for="bulk-textarea" class="block text-xs font-bold text-slate-700 mb-1">หรือคัดลอกตารางจาก Excel มาวางที่นี่ (ใช้เลขประจำตัวตามตารางเท่านั้น)</label>
+          <textarea id="bulk-textarea" rows="4" placeholder="1	1861	เด็กหญิง	ญาณิศา	สงประเสริฐ	1149600276223	06/02/2558" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <!-- 5-Column Live Preview -->
         <div class="border border-slate-200 rounded-xl overflow-hidden">
-          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-bold">
-            <span>ตัวอย่างรายชื่อที่จะเพิ่ม</span>
-            <span id="bulk-preview-count" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0 คน</span>
+          <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-bold">
+            <span>ตัวอย่างรายชื่อที่จะนำเข้า (ตรวจสอบก่อนบันทึก)</span>
+            <span id="bulk-preview-count" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 tabular-nums">0 คน</span>
           </div>
-          <div class="max-h-36 overflow-y-auto table-scroll">
-            <table class="w-full text-left text-xs">
+          <div class="max-h-48 overflow-y-auto table-scroll">
+            <table class="w-full text-left text-xs border-collapse min-w-[560px]">
+              <thead>
+                <tr class="bg-slate-50/70 border-b border-slate-200 text-slate-500">
+                  <th class="py-1.5 px-2.5 w-12 text-center">ลำดับ</th>
+                  <th class="py-1.5 px-2.5 w-24">เลขประจำตัว</th>
+                  <th class="py-1.5 px-2.5">ชื่อ - สกุล</th>
+                  <th class="py-1.5 px-2.5 w-36">เลขประจำตัวประชาชน</th>
+                  <th class="py-1.5 px-2.5 w-28">วัน/เดือน/ปี เกิด</th>
+                </tr>
+              </thead>
               <tbody id="bulk-preview-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
@@ -580,7 +603,7 @@
 
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
           <button type="button" data-close-modal="modal-bulk-students" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium">ยกเลิก</button>
-          <button type="submit" id="btn-bulk-submit" disabled class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-sm font-semibold">เพิ่มนักเรียนทั้งหมด (0 คน)</button>
+          <button type="submit" id="btn-bulk-submit" disabled class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-sm font-semibold">นำเข้านักเรียนทั้งหมด (0 คน)</button>
         </div>
       </form>
     </div>
@@ -1577,41 +1600,176 @@
         refreshIcons();
       }
 
-      // ---------- Bulk Parse ----------
-      function parseBulkText(rawText, startCode) {
-        const lines = String(rawText || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-        let nextCode = Number(startCode) || 69101;
-        const out = [];
-        lines.forEach(function (line, i) {
-          const cols = line.indexOf('\t') !== -1 ? line.split('\t') : line.split(',');
-          const clean = cols.map(function (c) { return c.trim().replace(/^"|"$/g, ''); });
-          if (i === 0 && /^(เลขประจำตัว|รหัส|ชื่อ|code|name)/i.test(clean[0])) return;
-          let code = '', name = '';
-          if (clean.length === 1) {
-            const m = clean[0].match(/^([0-9A-Za-z-]{3,12})\s+(.+)$/);
-            if (m && /[ก-๛a-zA-Z]/.test(m[2])) { code = m[1]; name = m[2]; }
-            else { code = String(nextCode++); name = clean[0]; }
-          } else if (clean[0] && !/[ก-๛]/.test(clean[0]) && clean[1]) {
-            code = clean[0]; name = clean[1];
-          } else {
-            code = String(nextCode++); name = clean[0];
-          }
-          if (name) out.push({ student_id: code, name: name });
+      // ---------- Bulk Parse (Excel .xlsx / CSV / Paste — อิงโครงสร้างหน้า ป6-3) ----------
+      let loadedWorkbook = null;
+      let parsedBulkList = [];
+
+      function thaiDigitsToArabic(str) {
+        const thai = '๐๑๒๓๔๕๖๗๘๙';
+        return String(str === null || str === undefined ? '' : str).replace(/[๐-๙]/g, function (d) {
+          return String(thai.indexOf(d));
         });
+      }
+
+      function normalizeDateCell(val) {
+        if (val === null || val === undefined || val === '') return '';
+        if (typeof val === 'number' && val > 20000 && val < 80000) {
+          // Excel serial date
+          const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+          const dd = String(d.getUTCDate()).padStart(2, '0');
+          const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+          const yyyy = d.getUTCFullYear() + (d.getUTCFullYear() < 2400 ? 543 : 0);
+          return dd + '/' + mm + '/' + yyyy;
+        }
+        return thaiDigitsToArabic(String(val)).trim();
+      }
+
+      function splitCsvRow(line) {
+        if (line.indexOf('\t') !== -1) {
+          return line.split('\t').map(function (c) { return c.trim().replace(/^"|"$/g, ''); });
+        }
+        const res = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === ',' && !inQ) {
+            res.push(cur.trim()); cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        res.push(cur.trim());
+        return res;
+      }
+
+      function parseRowsArray(rows) {
+        const out = [];
+        if (!Array.isArray(rows) || rows.length === 0) return out;
+
+        // ตรวจจับแถวหัวตาราง (รองรับ ชื่อ-นามสกุล ที่ merge 3 ช่อง C:E เหมือนหน้า ป6-3)
+        let headerRowIdx = -1;
+        let idxOrder = 0, idxId = 1, idxNameStart = 2, idxNameEnd = 2, idxCitizen = 3, idxDob = 4;
+
+        for (let r = 0; r < Math.min(rows.length, 5); r++) {
+          const row = rows[r] || [];
+          const joined = row.map(function (c) { return String(c || '').trim(); }).join(' ');
+          if (/(ลำดับ|เลขประจำตัว|ชื่อ|ประชาชน|วัน\/เดือน\/ปี)/i.test(joined)) {
+            headerRowIdx = r;
+            idxOrder = -1; idxId = -1; idxNameStart = -1; idxCitizen = -1; idxDob = -1;
+            for (let c = 0; c < row.length; c++) {
+              const h = String(row[c] || '').trim();
+              if (!h) continue;
+              if (idxOrder === -1 && /(ลำดับ|เลขที่)/i.test(h)) idxOrder = c;
+              else if (idxId === -1 && /(เลขประจำตัว|รหัส)/i.test(h) && !/ประชาชน|บัตร/i.test(h)) idxId = c;
+              else if (idxNameStart === -1 && /(ชื่อ)/i.test(h)) idxNameStart = c;
+              else if (idxCitizen === -1 && /(ประชาชน|บัตร|เลชประจำตัวประชาชน)/i.test(h)) idxCitizen = c;
+              else if (idxDob === -1 && /(เกิด|วัน\/เดือน\/ปี)/i.test(h)) idxDob = c;
+            }
+            if (idxId === -1) idxId = 1;
+            if (idxNameStart === -1) idxNameStart = 2;
+            // ถ้าหัวตาราง ชื่อ-นามสกุล ถูก Merge หลายคอลัมน์ (เช่น C1:E1 ก่อนถึงคอลัมน์ประชาชนที่ F1)
+            idxNameEnd = (idxCitizen > idxNameStart) ? (idxCitizen - 1) : idxNameStart;
+            break;
+          }
+        }
+
+        const startRow = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
+
+        for (let r = startRow; r < rows.length; r++) {
+          const row = rows[r] || [];
+          if (!row.some(function (c) { return c !== null && c !== undefined && String(c).trim() !== ''; })) continue;
+
+          // ข้ามแถวสรุปท้ายตาราง (เช่น เด็กหญิง, เด็กชาย, นอกเกณฑ์, รวม)
+          const rawId = thaiDigitsToArabic(row[idxId] !== undefined ? row[idxId] : '').trim();
+          const rawOrder = idxOrder >= 0 ? thaiDigitsToArabic(row[idxOrder] !== undefined ? row[idxOrder] : '').trim() : '';
+          if (!rawId || /^(เด็กหญิง|เด็กชาย|นอกเกณฑ์|รวม|ชาย|หญิง)/i.test(rawId)) continue;
+          if (!/[0-9]/.test(rawId)) continue;
+
+          // รวมชื่อ-สกุล (รองรับทั้งแบบ 1 คอลัมน์ และแบบแยก 3 คอลัมน์: คำนำหน้า + ชื่อ + นามสกุล)
+          let nameParts = [];
+          if (headerRowIdx === -1) {
+            // กรณีวางข้อความโดยไม่มีหัวตาราง: ตรวจว่ามี 7 คอลัมน์แบบ ป6-3 หรือ 5 คอลัมน์
+            if (row.length >= 7 && /^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นาย|นางสาว)/.test(String(row[2] || '').trim())) {
+              idxNameStart = 2; idxNameEnd = 4; idxCitizen = 5; idxDob = 6;
+            } else {
+              idxNameStart = 2; idxNameEnd = 2; idxCitizen = 3; idxDob = 4;
+            }
+          }
+          for (let c = idxNameStart; c <= idxNameEnd; c++) {
+            const part = String(row[c] !== undefined && row[c] !== null ? row[c] : '').trim();
+            if (part) nameParts.push(part);
+          }
+          // จัดรูปแบบคำนำหน้าติดชื่อ แล้วเว้นวรรคนามสกุล (เช่น "เด็กหญิงญาณิศา สงประเสริฐ")
+          let fullName = '';
+          if (nameParts.length === 3 && /^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นาย|นางสาว)$/.test(nameParts[0])) {
+            fullName = nameParts[0] + nameParts[1] + ' ' + nameParts[2];
+          } else {
+            fullName = nameParts.join(' ').replace(/\s+/g, ' ').trim();
+          }
+
+          if (!fullName) continue;
+
+          const citizenRaw = idxCitizen >= 0 && row[idxCitizen] !== undefined ? thaiDigitsToArabic(row[idxCitizen]).replace(/\s+/g, '').trim() : '';
+          const dobRaw = idxDob >= 0 && row[idxDob] !== undefined ? normalizeDateCell(row[idxDob]) : '';
+
+          out.push({
+            order: rawOrder || String(out.length + 1),
+            student_id: rawId,
+            name: fullName,
+            citizen_id: citizenRaw,
+            dob: dobRaw
+          });
+        }
         return out;
       }
 
-      function updateBulkPreview() {
-        const list = parseBulkText(document.getElementById('bulk-textarea').value, document.getElementById('bulk-auto-code').value);
-        document.getElementById('bulk-preview-count').textContent = list.length + ' คน';
+      function renderBulkPreviewList(list) {
+        parsedBulkList = list || [];
+        document.getElementById('bulk-preview-count').textContent = parsedBulkList.length + ' คน';
         const btn = document.getElementById('btn-bulk-submit');
-        btn.textContent = 'เพิ่มนักเรียนทั้งหมด (' + list.length + ' คน)';
-        btn.disabled = list.length === 0;
-        document.getElementById('bulk-preview-tbody').innerHTML = list.length === 0
-          ? '<tr><td class="py-4 text-center text-slate-400">วางรายชื่อด้านบนเพื่อดูตัวอย่าง</td></tr>'
-          : list.map(function (x, i) {
-              return '<tr><td class="py-1.5 px-3 w-10 text-slate-400">' + (i + 1) + '</td><td class="py-1.5 px-3 font-bold text-indigo-700 w-24">' + escapeHtml(x.student_id) + '</td><td class="py-1.5 px-3 font-medium">' + escapeHtml(x.name) + '</td></tr>';
-            }).join('');
+        btn.textContent = 'นำเข้านักเรียนทั้งหมด (' + parsedBulkList.length + ' คน)';
+        btn.disabled = parsedBulkList.length === 0;
+        const tbody = document.getElementById('bulk-preview-tbody');
+        if (parsedBulkList.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400">เลือกไฟล์ Excel (.xlsx) / CSV หรือวางตารางด้านบนเพื่อดูตัวอย่าง</td></tr>';
+          return;
+        }
+        tbody.innerHTML = parsedBulkList.map(function (x, i) {
+          return '<tr class="' + (i % 2 === 1 ? 'bg-slate-50/50' : '') + '">' +
+            '<td class="py-1.5 px-2.5 text-center text-slate-500 tabular-nums">' + escapeHtml(x.order) + '</td>' +
+            '<td class="py-1.5 px-2.5 font-bold text-indigo-700 tabular-nums">' + escapeHtml(x.student_id) + '</td>' +
+            '<td class="py-1.5 px-2.5 font-medium text-slate-900">' + escapeHtml(x.name) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-slate-600 tabular-nums">' + escapeHtml(x.citizen_id || '-') + '</td>' +
+            '<td class="py-1.5 px-2.5 text-slate-600 tabular-nums">' + escapeHtml(x.dob || '-') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function loadSelectedExcelSheet(sheetName) {
+        if (!loadedWorkbook || !sheetName || !loadedWorkbook.Sheets[sheetName]) return;
+        const ws = loadedWorkbook.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+        // ตรวจจับชั้นและห้องจากชื่อชีตอัตโนมัติ (เช่น "ป6-3" -> ป.6 ห้อง 3)
+        const m = String(sheetName).match(/ป\.?\s*([1-6])\s*[-\/]\s*([1-3])/);
+        if (m) {
+          const gNum = Number(m[1]);
+          const rNum = Number(m[2]);
+          document.getElementById('bulk-grade').value = String(gNum);
+          document.getElementById('bulk-room').value = String(rNum);
+          const curYr = Number(state.currentAcademicYear) || 2569;
+          document.getElementById('bulk-start-year').value = String(curYr - (gNum - 1));
+        }
+        renderBulkPreviewList(parseRowsArray(rows));
+      }
+
+      function updateBulkPreview() {
+        const raw = document.getElementById('bulk-textarea').value;
+        const lines = String(raw || '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+        const rows = lines.map(splitCsvRow);
+        renderBulkPreviewList(parseRowsArray(rows));
       }
 
       // ---------- Events ----------
@@ -1797,24 +1955,57 @@
         ['btn-dash-bulk-add', 'btn-admin-bulk-add'].forEach(function (id) {
           const el = document.getElementById(id);
           if (el) el.addEventListener('click', function () {
+            loadedWorkbook = null;
             document.getElementById('bulk-textarea').value = '';
-            updateBulkPreview();
+            document.getElementById('bulk-sheet-picker-wrap').classList.add('hidden');
+            renderBulkPreviewList([]);
             openModal('modal-bulk-students');
             refreshIcons();
           });
         });
 
         document.getElementById('bulk-textarea').addEventListener('input', updateBulkPreview);
-        document.getElementById('bulk-auto-code').addEventListener('input', updateBulkPreview);
+        document.getElementById('bulk-sheet-select').addEventListener('change', function (e) {
+          loadSelectedExcelSheet(e.target.value);
+        });
         document.getElementById('input-bulk-csv').addEventListener('change', function (e) {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            document.getElementById('bulk-textarea').value = String(ev.target.result || '').replace(/^\uFEFF/, '');
-            updateBulkPreview();
-          };
-          reader.readAsText(f, 'UTF-8');
+          const isExcel = /\.(xlsx|xls)$/i.test(f.name);
+          if (isExcel && typeof XLSX !== 'undefined') {
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+              try {
+                const data = new Uint8Array(ev.target.result);
+                loadedWorkbook = XLSX.read(data, { type: 'array' });
+                const sel = document.getElementById('bulk-sheet-select');
+                sel.innerHTML = loadedWorkbook.SheetNames.map(function (n) {
+                  return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
+                }).join('');
+                // เลือกหน้า ป6-3 หรือหน้า ป.1-ป.6 แรกให้อัตโนมัติถ้ามี
+                const preferred = loadedWorkbook.SheetNames.find(function (n) { return /ป\.?\s*6[-\/]3/.test(n); }) ||
+                  loadedWorkbook.SheetNames.find(function (n) { return /ป\.?\s*[1-6][-\/][1-3]/.test(n); }) ||
+                  loadedWorkbook.SheetNames[0];
+                sel.value = preferred;
+                document.getElementById('bulk-file-name-badge').textContent = f.name;
+                document.getElementById('bulk-sheet-picker-wrap').classList.remove('hidden');
+                loadSelectedExcelSheet(preferred);
+                showToast('อ่านไฟล์ Excel สำเร็จ (' + loadedWorkbook.SheetNames.length + ' ชีต)');
+              } catch (err) {
+                showToast('ไม่สามารถอ่านไฟล์ Excel ได้: ' + err.message);
+              }
+            };
+            reader.readAsArrayBuffer(f);
+          } else {
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+              document.getElementById('bulk-sheet-picker-wrap').classList.add('hidden');
+              document.getElementById('bulk-textarea').value = String(ev.target.result || '').replace(/^\uFEFF/, '');
+              updateBulkPreview();
+              showToast('อ่านไฟล์ CSV เรียบร้อยแล้ว');
+            };
+            reader.readAsText(f, 'UTF-8');
+          }
           e.target.value = '';
         });
 
@@ -1822,13 +2013,13 @@
           e.preventDefault();
           const grade = Number(document.getElementById('bulk-grade').value);
           const room = Number(document.getElementById('bulk-room').value);
-          const startYear = Number(document.getElementById('bulk-start-year').value) || 2569;
-          const list = parseBulkText(document.getElementById('bulk-textarea').value, document.getElementById('bulk-auto-code').value);
+          const startYear = Number(document.getElementById('bulk-start-year').value) || 2564;
+          const list = parsedBulkList;
           if (list.length === 0) return;
 
           const newRecords = list.map(function (item) {
             const rec = {
-              student_id: item.student_id, name: item.name, citizen_id: '', dob: '',
+              student_id: item.student_id, name: item.name, citizen_id: item.citizen_id || '', dob: item.dob || '',
               start_year: startYear, current_grade: grade, current_room: room,
               school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1',
               years: buildYearsForStudent(startYear, 0, null, room)
