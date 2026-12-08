@@ -759,6 +759,16 @@
       let toastTimer = null;
 
       // ---------- Helpers ----------
+      function formatThaiTimestamp(val) {
+        if (!val) return '-';
+        const s = String(val).trim();
+        // หากเป็นรูปแบบไทยที่จัดจาก GAS แล้ว (เช่น 09/12/2569 00:31:13) แสดงตรง ๆ ได้เลย
+        if (/^\d{2}\/\d{2}\/2[56]\d{2}\s+\d{2}:\d{2}/.test(s)) return s;
+        const d = new Date(val);
+        if (Number.isNaN(d.getTime())) return s;
+        return d.toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      }
+
       function escapeHtml(s) {
         return String(s === null || s === undefined ? '' : s)
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -999,7 +1009,7 @@
         if (Array.isArray(data.auditLogs)) {
           state.auditLogs = data.auditLogs.map(function (a) {
             return {
-              timestamp: a.timestamp ? new Date(a.timestamp).toLocaleString('th-TH') : '-',
+              timestamp: formatThaiTimestamp(a.timestamp),
               actor: a.actor_username || '-',
               role: a.actor_role || 'user',
               action: a.action || '',
@@ -1793,7 +1803,7 @@
             const nextLocked = !Boolean(state.yearLocks[g]);
             state.yearLocks[g] = nextLocked;
             state.auditLogs.unshift({
-              timestamp: new Date().toLocaleString('th-TH'),
+              timestamp: formatThaiTimestamp(new Date()),
               actor: state.currentUser.username,
               detail: (nextLocked ? 'ล็อก' : 'ปลดล็อก') + 'ผลการเรียนชั้น ป.' + g
             });
@@ -2118,7 +2128,7 @@
 
           if (perm.isAdminOverride) {
             state.auditLogs.unshift({
-              timestamp: new Date().toLocaleString('th-TH'),
+              timestamp: formatThaiTimestamp(new Date()),
               actor: state.currentUser.username,
               detail: 'Admin แก้ไขคะแนนชั้น ป.' + state.activeGrade + ' (ที่ล็อกแล้ว) ของ ' + stu.name
             });
@@ -2218,7 +2228,7 @@
 
           if (lockPrev) state.yearLocks[fg] = true;
           state.auditLogs.unshift({
-            timestamp: new Date().toLocaleString('th-TH'),
+            timestamp: formatThaiTimestamp(new Date()),
             actor: state.currentUser.username,
             detail: 'เลื่อนชั้นและคละห้องใหม่ ป.' + fg + ' → ป.' + ng + ' จำนวน ' + targets.length + ' คน' + (lockPrev ? ' (ล็อก ป.' + fg + ' อัตโนมัติ)' : '')
           });
@@ -2315,7 +2325,7 @@
           });
 
           state.auditLogs.unshift({
-            timestamp: new Date().toLocaleString('th-TH'),
+            timestamp: formatThaiTimestamp(new Date()),
             actor: state.currentUser.username,
             detail: 'เพิ่มนักเรียนใหม่ ' + newRecords.length + ' คน เข้าห้อง ป.' + grade + '/' + room
           });
@@ -2428,7 +2438,7 @@
           const nextVal = !Boolean(state.allowTeacherBackfill);
           state.allowTeacherBackfill = nextVal;
           state.auditLogs.unshift({
-            timestamp: new Date().toLocaleString('th-TH'),
+            timestamp: formatThaiTimestamp(new Date()),
             actor: state.currentUser.username,
             role: 'admin',
             action: 'TOGGLE_BACKFILL_MODE',
@@ -2486,7 +2496,7 @@
           });
 
           state.auditLogs.unshift({
-            timestamp: new Date().toLocaleString('th-TH'),
+            timestamp: formatThaiTimestamp(new Date()),
             actor: state.currentUser.username,
             role: 'admin',
             action: 'SAVE_SUBJECTS',
@@ -2540,7 +2550,7 @@
             if (s.years && s.years[g]) s.years[g].academicYear = ay;
           });
           state.auditLogs.unshift({
-            timestamp: new Date().toLocaleString('th-TH'),
+            timestamp: formatThaiTimestamp(new Date()),
             actor: state.currentUser.username,
             detail: 'กำหนดปีการศึกษาปัจจุบันของโรงเรียนเป็น พ.ศ. ' + ay
           });
@@ -2586,7 +2596,7 @@
           }
 
           state.auditLogs.unshift({
-            timestamp: new Date().toLocaleString('th-TH'),
+            timestamp: formatThaiTimestamp(new Date()),
             actor: state.currentUser.username,
             detail: 'อัปเดตบัญชี ' + oldUsername + (oldUsername !== newUsername ? ' → ' + newUsername : '') + (newPassword ? ' (เปลี่ยนรหัสผ่านใหม่)' : '')
           });
