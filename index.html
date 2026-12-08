@@ -566,10 +566,13 @@
             </label>
           </div>
 
-          <div id="bulk-sheet-picker-wrap" class="hidden pt-2 border-t border-indigo-200/70 flex flex-wrap items-center gap-2">
-            <label for="bulk-sheet-select" class="text-xs font-bold text-indigo-900">เลือกหน้าชีต (Sheet):</label>
-            <select id="bulk-sheet-select" class="rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-            <span id="bulk-file-name-badge" class="text-[11px] text-slate-500 truncate"></span>
+          <div id="bulk-sheet-picker-wrap" class="hidden pt-2 border-t border-indigo-200/70 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="bulk-sheet-select" class="text-xs font-bold text-indigo-900">เลือกหน้าชีต (Sheet):</label>
+              <select id="bulk-sheet-select" class="rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              <span id="bulk-file-name-badge" class="text-[11px] text-slate-500 truncate"></span>
+            </div>
+            <div id="bulk-imported-sheets-status" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5"></div>
           </div>
         </div>
 
@@ -601,9 +604,12 @@
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" data-close-modal="modal-bulk-students" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium">ยกเลิก</button>
-          <button type="submit" id="btn-bulk-submit" disabled class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-sm font-semibold">นำเข้านักเรียนทั้งหมด (0 คน)</button>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">นำเข้าเสร็จแล้วระบบจะเปิดหน้าต่างไว้ให้เลือกชีตถัดไปได้เลย</span>
+          <div class="flex items-center gap-2">
+            <button type="button" data-close-modal="modal-bulk-students" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold">ปิดหน้าต่าง</button>
+            <button type="submit" id="btn-bulk-submit" disabled class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-sm font-semibold">นำเข้านักเรียนทั้งหมด (0 คน)</button>
+          </div>
         </div>
       </form>
     </div>
@@ -780,20 +786,20 @@
         const teachers = buildDefaultTeachers();
         const students = [
           // ป.3 (6 คน กระจาย 3 ห้อง — พร้อมทดสอบฟีเจอร์เลื่อนชั้น & คละห้องขึ้น ป.4!)
-          { student_id: '67001', name: 'เด็กหญิงปณิดา วงศ์สุวรรณ', citizen_id: '1-1999-00101-11-1', dob: '12 ก.พ. 2560', start_year: 2567, current_grade: 3, current_room: 1, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2567, 3, 86, 1) },
-          { student_id: '67002', name: 'เด็กชายกิตติคุณ แสงสว่าง', citizen_id: '1-1999-00102-12-2', dob: '5 เม.ย. 2560', start_year: 2567, current_grade: 3, current_room: 1, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2567, 3, 72, 1) },
-          { student_id: '67003', name: 'เด็กหญิงณัฐกานต์ ศรีสุข', citizen_id: '1-1999-00103-13-3', dob: '18 มิ.ย. 2560', start_year: 2567, current_grade: 3, current_room: 2, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2567, 3, 90, 2) },
-          { student_id: '67004', name: 'เด็กชายธีรภัทร บุญมี', citizen_id: '1-1999-00104-14-4', dob: '22 ส.ค. 2560', start_year: 2567, current_grade: 3, current_room: 2, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2567, 3, 66, 2) },
-          { student_id: '67005', name: 'เด็กหญิงอริสา ใจดี', citizen_id: '1-1999-00105-15-5', dob: '9 ต.ค. 2560', start_year: 2567, current_grade: 3, current_room: 3, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2567, 3, 82, 3) },
-          { student_id: '67006', name: 'เด็กชายภานุพงศ์ รักชาติ', citizen_id: '1-1999-00106-16-6', dob: '30 พ.ย. 2560', start_year: 2567, current_grade: 3, current_room: 3, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2567, 3, 76, 3) },
+          { student_id: '67001', name: 'เด็กหญิงปณิดา วงศ์สุวรรณ', citizen_id: '1-1999-00101-11-1', dob: '12 ก.พ. 2560', start_year: 2567, current_grade: 3, current_room: 1, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2567, 3, 86, 1) },
+          { student_id: '67002', name: 'เด็กชายกิตติคุณ แสงสว่าง', citizen_id: '1-1999-00102-12-2', dob: '5 เม.ย. 2560', start_year: 2567, current_grade: 3, current_room: 1, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2567, 3, 72, 1) },
+          { student_id: '67003', name: 'เด็กหญิงณัฐกานต์ ศรีสุข', citizen_id: '1-1999-00103-13-3', dob: '18 มิ.ย. 2560', start_year: 2567, current_grade: 3, current_room: 2, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2567, 3, 90, 2) },
+          { student_id: '67004', name: 'เด็กชายธีรภัทร บุญมี', citizen_id: '1-1999-00104-14-4', dob: '22 ส.ค. 2560', start_year: 2567, current_grade: 3, current_room: 2, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2567, 3, 66, 2) },
+          { student_id: '67005', name: 'เด็กหญิงอริสา ใจดี', citizen_id: '1-1999-00105-15-5', dob: '9 ต.ค. 2560', start_year: 2567, current_grade: 3, current_room: 3, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2567, 3, 82, 3) },
+          { student_id: '67006', name: 'เด็กชายภานุพงศ์ รักชาติ', citizen_id: '1-1999-00106-16-6', dob: '30 พ.ย. 2560', start_year: 2567, current_grade: 3, current_room: 3, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2567, 3, 76, 3) },
 
           // ป.4/1 (เด็กที่คละห้องมาจาก ป.3/2 และ ป.3/3 — คะแนน ป.1-ป.3 ตามมาครบ!)
-          { student_id: '66001', name: 'เด็กหญิงพิมพ์ชนก ใจดี', citizen_id: '1-1999-00201-21-1', dob: '14 พ.ค. 2559', start_year: 2566, current_grade: 4, current_room: 1, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2566, 3, 85, 2) },
-          { student_id: '66002', name: 'เด็กชายธนกฤต รักเรียน', citizen_id: '1-1999-00202-22-2', dob: '22 ส.ค. 2559', start_year: 2566, current_grade: 4, current_room: 1, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2566, 3, 81, 3) },
-          { student_id: '66003', name: 'เด็กหญิงชลิตา ทองคำ', citizen_id: '1-1999-00203-23-3', dob: '10 ก.ย. 2559', start_year: 2566, current_grade: 4, current_room: 2, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2566, 3, 74, 1) },
+          { student_id: '66001', name: 'เด็กหญิงพิมพ์ชนก ใจดี', citizen_id: '1-1999-00201-21-1', dob: '14 พ.ค. 2559', start_year: 2566, current_grade: 4, current_room: 1, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2566, 3, 85, 2) },
+          { student_id: '66002', name: 'เด็กชายธนกฤต รักเรียน', citizen_id: '1-1999-00202-22-2', dob: '22 ส.ค. 2559', start_year: 2566, current_grade: 4, current_room: 1, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2566, 3, 81, 3) },
+          { student_id: '66003', name: 'เด็กหญิงชลิตา ทองคำ', citizen_id: '1-1999-00203-23-3', dob: '10 ก.ย. 2559', start_year: 2566, current_grade: 4, current_room: 2, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2566, 3, 74, 1) },
 
           // ป.6/1 (บันทึกครบ ป.1-ป.6 พร้อมออก ปพ.1)
-          { student_id: '64001', name: 'เด็กชายปวริศ เก่งกาจ', citizen_id: '1-1999-00401-41-1', dob: '11 ม.ค. 2557', start_year: 2564, current_grade: 6, current_room: 1, school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1', years: buildYearsForStudent(2564, 6, 84, 2) }
+          { student_id: '64001', name: 'เด็กชายปวริศ เก่งกาจ', citizen_id: '1-1999-00401-41-1', dob: '11 ม.ค. 2557', start_year: 2564, current_grade: 6, current_room: 1, school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา', years: buildYearsForStudent(2564, 6, 84, 2) }
         ];
 
         return {
@@ -1422,7 +1428,7 @@
           '<div class="text-center border-b-2 border-slate-800 pb-4 mb-5">' +
             '<div class="text-xs font-semibold text-slate-500">เอกสารสรุปข้อมูลประกอบการจัดทำระเบียนแสดงผลการเรียน (ปพ.1)</div>' +
             '<h2 class="text-xl font-bold text-slate-900 mt-1">ระเบียนแสดงผลการเรียนระดับประถมศึกษา (ป.1–ป.6)</h2>' +
-            '<p class="text-sm text-slate-700">' + escapeHtml(stu.school || 'โรงเรียนบ้านสุขใจวิทยา') + ' • ' + escapeHtml(stu.affiliation || '') + '</p>' +
+            '<p class="text-sm text-slate-700">' + escapeHtml(stu.school || 'โรงเรียนเสนาบดี') + ' • ' + escapeHtml(stu.affiliation || '') + '</p>' +
           '</div>' +
           '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mb-5 bg-slate-50 p-4 rounded-xl border border-slate-200">' +
             '<div><span class="text-slate-500">ชื่อ-นามสกุล:</span> <strong>' + escapeHtml(stu.name) + '</strong></div>' +
@@ -1603,6 +1609,25 @@
       // ---------- Bulk Parse (Excel .xlsx / CSV / Paste — อิงโครงสร้างหน้า ป6-3) ----------
       let loadedWorkbook = null;
       let parsedBulkList = [];
+      let importedSheetNames = [];
+
+      function refreshSheetDropdownLabels() {
+        if (!loadedWorkbook) return;
+        const sel = document.getElementById('bulk-sheet-select');
+        const curVal = sel.value;
+        sel.innerHTML = loadedWorkbook.SheetNames.map(function (n) {
+          const done = importedSheetNames.indexOf(n) !== -1;
+          return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n + (done ? ' ✓ นำเข้าแล้ว' : '')) + '</option>';
+        }).join('');
+        sel.value = curVal;
+        const statusEl = document.getElementById('bulk-imported-sheets-status');
+        if (importedSheetNames.length > 0) {
+          statusEl.textContent = 'นำเข้าสำเร็จแล้ว ' + importedSheetNames.length + ' ชีต: ' + importedSheetNames.join(', ');
+          statusEl.classList.remove('hidden');
+        } else {
+          statusEl.classList.add('hidden');
+        }
+      }
 
       function thaiDigitsToArabic(str) {
         const thai = '๐๑๒๓๔๕๖๗๘๙';
@@ -1956,8 +1981,10 @@
           const el = document.getElementById(id);
           if (el) el.addEventListener('click', function () {
             loadedWorkbook = null;
+            importedSheetNames = [];
             document.getElementById('bulk-textarea').value = '';
             document.getElementById('bulk-sheet-picker-wrap').classList.add('hidden');
+            document.getElementById('bulk-imported-sheets-status').classList.add('hidden');
             renderBulkPreviewList([]);
             openModal('modal-bulk-students');
             refreshIcons();
@@ -1978,10 +2005,12 @@
               try {
                 const data = new Uint8Array(ev.target.result);
                 loadedWorkbook = XLSX.read(data, { type: 'array' });
+                importedSheetNames = [];
                 const sel = document.getElementById('bulk-sheet-select');
                 sel.innerHTML = loadedWorkbook.SheetNames.map(function (n) {
                   return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
                 }).join('');
+                document.getElementById('bulk-imported-sheets-status').classList.add('hidden');
                 // เลือกหน้า ป6-3 หรือหน้า ป.1-ป.6 แรกให้อัตโนมัติถ้ามี
                 const preferred = loadedWorkbook.SheetNames.find(function (n) { return /ป\.?\s*6[-\/]3/.test(n); }) ||
                   loadedWorkbook.SheetNames.find(function (n) { return /ป\.?\s*[1-6][-\/][1-3]/.test(n); }) ||
@@ -2021,7 +2050,7 @@
             const rec = {
               student_id: item.student_id, name: item.name, citizen_id: item.citizen_id || '', dob: item.dob || '',
               start_year: startYear, current_grade: grade, current_room: room,
-              school: 'โรงเรียนบ้านสุขใจวิทยา', affiliation: 'สพป.สระบุรี เขต 1',
+              school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา',
               years: buildYearsForStudent(startYear, 0, null, room)
             };
             state.students.push(rec);
@@ -2038,9 +2067,36 @@
             try { await callSheetsApi({ action: 'bulkAddStudents', students: newRecords }); }
             catch (err) { showToast('ซิงก์ Sheets ไม่สำเร็จ: ' + err.message); }
           }
-          closeModal('modal-bulk-students');
           renderAll();
-          showToast('เพิ่มนักเรียนใหม่ ' + newRecords.length + ' คน เข้าห้อง ป.' + grade + '/' + room + ' แล้ว');
+          showToast('นำเข้านักเรียน ' + newRecords.length + ' คน เข้าห้อง ป.' + grade + '/' + room + ' เรียบร้อยแล้ว');
+
+          if (loadedWorkbook) {
+            const sel = document.getElementById('bulk-sheet-select');
+            const currentSheet = sel.value;
+            if (currentSheet && importedSheetNames.indexOf(currentSheet) === -1) {
+              importedSheetNames.push(currentSheet);
+            }
+            refreshSheetDropdownLabels();
+            // เลื่อนไปชีต ป.1-ป.6 ถัดไปที่ยังไม่ได้นำเข้าให้อัตโนมัติ (ไม่ต้องอัปโหลดไฟล์ใหม่)
+            const curIdx = loadedWorkbook.SheetNames.indexOf(currentSheet);
+            let nextSheet = null;
+            for (let k = curIdx + 1; k < loadedWorkbook.SheetNames.length; k++) {
+              const cand = loadedWorkbook.SheetNames[k];
+              if (/ป\.?\s*[1-6]\s*[-\/]\s*[1-3]/.test(cand) && importedSheetNames.indexOf(cand) === -1) {
+                nextSheet = cand;
+                break;
+              }
+            }
+            if (nextSheet) {
+              sel.value = nextSheet;
+              loadSelectedExcelSheet(nextSheet);
+            } else {
+              renderBulkPreviewList([]);
+            }
+          } else {
+            document.getElementById('bulk-textarea').value = '';
+            renderBulkPreviewList([]);
+          }
         });
 
         // API Config Modal
