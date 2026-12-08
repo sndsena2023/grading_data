@@ -1111,6 +1111,10 @@
         if (Number(student.current_grade) !== myG || Number(student.current_room) !== myR) {
           return { editable: false, reason: 'คุณไม่มีสิทธิ์แก้ไขนักเรียนต่างห้อง' };
         }
+        // กฎเด็ดขาด: หาก Admin ล็อกชั้นปีนี้ไว้ ครูจะไม่สามารถแก้ไขได้ทุกกรณี
+        if (isLocked) {
+          return { editable: false, reason: 'ผลการเรียนชั้น ป.' + gradeLevel + ' ถูกล็อกโดย Admin แล้ว ไม่สามารถแก้ไขได้ (ดูได้อย่างเดียว)' };
+        }
         if (Number(gradeLevel) !== myG) {
           if (state.allowTeacherBackfill && Number(gradeLevel) < myG) {
             return {
@@ -1119,10 +1123,7 @@
               reason: 'โหมดเปิดสิทธิ์ชั่วคราว (กรอกย้อนหลังปีแรก): ครูประจำชั้น ป.' + myG + '/' + myR + ' สามารถกรอกคะแนนชั้น ป.' + gradeLevel + ' ได้ชั่วคราว (ทุกการแก้ไขถูกบันทึกใน Audit Log)'
             };
           }
-          return { editable: false, reason: 'ชั้น ป.' + gradeLevel + ' เป็นผลการเรียนย้อนหลัง/ต่างชั้น — ครูประจำชั้น ป.' + myG + '/' + myR + ' ดูได้อย่างเดียว หากต้องแก้ไขกรุณาติดต่อ Admin' };
-        }
-        if (isLocked) {
-          return { editable: false, reason: 'ผลการเรียนชั้น ป.' + gradeLevel + ' ถูกล็อกโดย Admin แล้ว ไม่สามารถแก้ไขได้' };
+          return { editable: false, reason: 'ชั้น ป.' + gradeLevel + ' เป็นผลการเรียนย้อนหลัง/ต่างชั้น — Admin ปิดสิทธิ์การกรอกย้อนหลังแล้ว ครูดูได้อย่างเดียว' };
         }
         return { editable: true, isAdminOverride: false, reason: '' };
       }
@@ -2050,9 +2051,15 @@
       // ---------- Events ----------
       function bindEvents() {
         document.querySelectorAll('.nav-tab').forEach(function (b) {
-          b.addEventListener('click', function () {
+          b.addEventListener('click', async function () {
             state.activeTab = b.getAttribute('data-tab');
             renderAll();
+            if (state.apiUrl && state.token && (state.activeTab === 'entry' || state.activeTab === 'dashboard' || state.activeTab === 'admin')) {
+              try {
+                await hydrateFromSheets();
+                renderAll();
+              } catch (e) {}
+            }
           });
         });
 
