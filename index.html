@@ -203,10 +203,16 @@
               <h2 class="text-base font-bold text-slate-900">รายชื่อนักเรียนในความดูแล</h2>
               <p id="dash-roster-subtitle" class="text-xs text-slate-500">คลิกเพื่อบันทึกคะแนนหรือดูสรุป ปพ.1</p>
             </div>
-            <button type="button" id="btn-dash-bulk-add" class="admin-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
-              <i data-lucide="users" class="w-3.5 h-3.5"></i>
-              <span>เพิ่มรายชื่อหลายคน</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-dash-export-excel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <span>ส่งออก Excel ยกห้อง (.xlsx)</span>
+              </button>
+              <button type="button" id="btn-dash-bulk-add" class="admin-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                <span>เพิ่มรายชื่อหลายคน</span>
+              </button>
+            </div>
           </div>
           <div class="overflow-x-auto table-scroll flex-1">
             <table class="w-full text-left border-collapse min-w-[600px]">
@@ -339,8 +345,12 @@
           <select id="porpor1-student-select" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btn-export-csv" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-medium transition">
+          <button type="button" id="btn-export-porpor1-excel" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm">
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>ส่งออก Excel (.xlsx)</span>
+          </button>
+          <button type="button" id="btn-export-csv" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-medium transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
             <span>ส่งออก CSV (Excel)</span>
           </button>
           <button type="button" id="btn-print-porpor1" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm">
@@ -812,6 +822,56 @@
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" data-close-modal="modal-student-status" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium">ยกเลิก</button>
           <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">บันทึกสถานะ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Export Room Excel (.xlsx) -->
+  <div id="modal-export-excel" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-600"></i>
+          <span>ส่งออกไฟล์ Excel (.xlsx) แบบตารางแนวนอน</span>
+        </h3>
+        <button type="button" data-close-modal="modal-export-excel" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-export-excel" class="p-5 space-y-4">
+        <div id="export-scope-summary" class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3.5 text-xs text-emerald-900 font-medium"></div>
+        <div>
+          <label for="export-grade-scope" class="block text-xs font-bold text-slate-700 mb-1">เลือกผลการเรียนชั้นปีที่ต้องการส่งออก</label>
+          <select id="export-grade-scope" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all6">ครบทั้ง 6 ชั้นปี (แยกชีต ป.1 – ป.6 ในไฟล์เดียว)</option>
+            <option value="current">เฉพาะชั้นปีปัจจุบันของนักเรียน</option>
+            <option value="1">เฉพาะผลการเรียนย้อนหลัง ชั้น ป.1</option>
+            <option value="2">เฉพาะผลการเรียนย้อนหลัง ชั้น ป.2</option>
+            <option value="3">เฉพาะผลการเรียนย้อนหลัง ชั้น ป.3</option>
+            <option value="4">เฉพาะผลการเรียนย้อนหลัง ชั้น ป.4</option>
+            <option value="5">เฉพาะผลการเรียนย้อนหลัง ชั้น ป.5</option>
+            <option value="6">เฉพาะผลการเรียน ชั้น ป.6</option>
+          </select>
+        </div>
+        <div>
+          <label for="export-data-mode" class="block text-xs font-bold text-slate-700 mb-1">รูปแบบข้อมูลในชีต</label>
+          <select id="export-data-mode" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="both">แยก 2 ชีตทั้งเกรด (0–4) และคะแนนดิบ (0–100)</option>
+            <option value="grade">เฉพาะระดับผลการเรียน (เกรด 0–4)</option>
+            <option value="score">เฉพาะคะแนนดิบ (0–100)</option>
+          </select>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 leading-relaxed">
+          <strong>รูปแบบตาราง (พร้อมก๊อปวางระบบอื่น):</strong> 1 แถว = นักเรียน 1 คน เรียงคอลัมน์แนวนอนเป็น
+          <span class="font-semibold text-slate-800">ลำดับ | เลขประจำตัว | ชื่อ-สกุล | ชั้น/ห้อง | [รายวิชาทั้งหมดเรียงแนวนอน] | GPA | GPAX | การอ่านฯ | คุณลักษณะ | กิจกรรม</span>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" data-close-modal="modal-export-excel" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium">ยกเลิก</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>ดาวน์โหลดไฟล์ Excel (.xlsx)</span>
+          </button>
         </div>
       </form>
     </div>
@@ -2336,6 +2396,151 @@
         renderBulkPreviewList(parseRowsArray(rows));
       }
 
+      // ---------- Excel (.xlsx) Export Helpers ----------
+      function getDashboardFilteredStudents() {
+        const isAdmin = isAdminOrSuper();
+        const visible = getVisibleStudents();
+        return visible.filter(function (s) {
+          if (state.dashFilterStatus !== 'all' && getStudentStatus(s) !== state.dashFilterStatus) return false;
+          if (isAdmin && state.dashFilterGrade !== 'all' && Number(s.current_grade) !== Number(state.dashFilterGrade)) return false;
+          if (isAdmin && state.dashFilterRoom !== 'all' && Number(s.current_room) !== Number(state.dashFilterRoom)) return false;
+          return true;
+        }).slice().sort(function (a, b) {
+          if (Number(a.current_grade) !== Number(b.current_grade)) return Number(a.current_grade) - Number(b.current_grade);
+          if (Number(a.current_room) !== Number(b.current_room)) return Number(a.current_room) - Number(b.current_room);
+          return String(a.student_id).localeCompare(String(b.student_id), undefined, { numeric: true });
+        });
+      }
+
+      function buildHorizontalMatrixSheet(students, gradeLevel, mode) {
+        // รวบรวมรายวิชาของชั้นปีนั้นแบบไม่ซ้ำ (ยึดลำดับตามโครงสร้างหลักสูตรก่อน)
+        const subjList = [];
+        const seenCodes = {};
+        const baseCurr = (state.curriculumByGrade && state.curriculumByGrade[gradeLevel]) ? state.curriculumByGrade[gradeLevel] : [];
+        baseCurr.forEach(function (sub) {
+          if (sub.code && !seenCodes[sub.code]) {
+            seenCodes[sub.code] = true;
+            subjList.push({ code: sub.code, name: sub.name });
+          }
+        });
+        students.forEach(function (stu) {
+          const yObj = stu.years && stu.years[gradeLevel];
+          if (!yObj || !Array.isArray(yObj.subjects)) return;
+          yObj.subjects.forEach(function (sub) {
+            if (sub.code && !seenCodes[sub.code]) {
+              seenCodes[sub.code] = true;
+              subjList.push({ code: sub.code, name: sub.name });
+            }
+          });
+        });
+
+        const headerRow = ['ลำดับ', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้องปัจจุบัน', 'ปีการศึกษา (ป.' + gradeLevel + ')'];
+        subjList.forEach(function (sub) {
+          headerRow.push(sub.name + ' (' + sub.code + ')');
+        });
+        headerRow.push('GPA ป.' + gradeLevel, 'GPAX สะสม', 'การอ่าน คิดวิเคราะห์ฯ', 'คุณลักษณะอันพึงประสงค์', 'กิจกรรมพัฒนาผู้เรียน');
+
+        const aoa = [headerRow];
+        students.forEach(function (stu, idx) {
+          const yObj = (stu.years && stu.years[gradeLevel]) ? stu.years[gradeLevel] : { subjects: [], academicYear: '' };
+          const yStat = computeYearStats(yObj);
+          const sum = computeStudentSummary(stu);
+          const byCode = {};
+          (yObj.subjects || []).forEach(function (sub) { byCode[sub.code] = sub; });
+
+          const row = [
+            idx + 1,
+            String(stu.student_id),
+            stu.name,
+            'ป.' + stu.current_grade + '/' + stu.current_room,
+            yObj.academicYear || ''
+          ];
+          subjList.forEach(function (meta) {
+            const sub = byCode[meta.code];
+            if (!sub || sub.score === '' || sub.score === null || sub.score === undefined) {
+              row.push('');
+            } else if (mode === 'grade') {
+              const gp = scoreToGrade(sub.score);
+              row.push(gp !== null ? gp : '');
+            } else {
+              row.push(Number(sub.score));
+            }
+          });
+          row.push(
+            yStat.gpa !== null ? Number(yStat.gpa.toFixed(2)) : '',
+            sum.gpax !== null ? Number(sum.gpax.toFixed(2)) : '',
+            evalLabel(yObj.reading) === '-' ? '' : evalLabel(yObj.reading),
+            evalLabel(yObj.characteristics) === '-' ? '' : evalLabel(yObj.characteristics),
+            yObj.activities || ''
+          );
+          aoa.push(row);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [
+          { wch: 7 }, { wch: 14 }, { wch: 28 }, { wch: 12 }, { wch: 14 }
+        ].concat(subjList.map(function () { return { wch: 18 }; })).concat([
+          { wch: 11 }, { wch: 11 }, { wch: 16 }, { wch: 18 }, { wch: 16 }
+        ]);
+        return ws;
+      }
+
+      function exportStudentPorPor1Excel(stu) {
+        if (typeof XLSX === 'undefined') {
+          showToast('ไม่สามารถโหลดตัวสร้างไฟล์ Excel ได้ กรุณาใช้ปุ่ม CSV แทน');
+          return;
+        }
+        const wb = XLSX.utils.book_new();
+        const sum = computeStudentSummary(stu);
+
+        ['grade', 'score'].forEach(function (mode) {
+          const isGrade = mode === 'grade';
+          const aoa = [
+            ['ระเบียนแสดงผลการเรียนระดับประถมศึกษา (ปพ.1) — ' + (isGrade ? 'ระดับผลการเรียน (เกรด 0–4)' : 'คะแนนดิบ (0–100)')],
+            ['โรงเรียน:', stu.school || 'โรงเรียนเสนาบดี', 'สังกัด:', stu.affiliation || 'กองการศึกษาเทศบาลเมืองเสนา'],
+            ['เลขประจำตัว:', String(stu.student_id), 'ชื่อ-สกุล:', stu.name, 'ชั้น/ห้อง:', 'ป.' + stu.current_grade + '/' + stu.current_room, 'GPAX:', sum.gpax !== null ? Number(sum.gpax.toFixed(2)) : '-'],
+            [],
+            ['ลำดับ', 'ชื่อรายวิชา', 'ประเภท', 'ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6']
+          ];
+          const baseSubs = (stu.years && stu.years[1] && stu.years[1].subjects) ? stu.years[1].subjects : [];
+          baseSubs.forEach(function (meta, idx) {
+            const row = [idx + 1, meta.name, meta.type === 'core' ? 'พื้นฐาน' : 'เพิ่มเติม'];
+            GRADES.forEach(function (g) {
+              const sub = stu.years[g] && stu.years[g].subjects ? stu.years[g].subjects[idx] : null;
+              if (!sub || sub.score === '' || sub.score === null || sub.score === undefined) {
+                row.push('');
+              } else if (isGrade) {
+                const gp = scoreToGrade(sub.score);
+                row.push(gp !== null ? gp : '');
+              } else {
+                row.push(Number(sub.score));
+              }
+            });
+            aoa.push(row);
+          });
+          aoa.push(['', 'เกรดเฉลี่ยประจำปี (GPA)', ''].concat(GRADES.map(function (g) {
+            const v = sum.yearStats[g].gpa;
+            return v !== null ? Number(v.toFixed(2)) : '';
+          })));
+          aoa.push(['', 'การอ่าน คิดวิเคราะห์ และเขียน', ''].concat(GRADES.map(function (g) {
+            return evalLabel(stu.years[g].reading) === '-' ? '' : evalLabel(stu.years[g].reading);
+          })));
+          aoa.push(['', 'คุณลักษณะอันพึงประสงค์', ''].concat(GRADES.map(function (g) {
+            return evalLabel(stu.years[g].characteristics) === '-' ? '' : evalLabel(stu.years[g].characteristics);
+          })));
+          aoa.push(['', 'กิจกรรมพัฒนาผู้เรียน', ''].concat(GRADES.map(function (g) {
+            return stu.years[g].activities || '';
+          })));
+
+          const ws = XLSX.utils.aoa_to_sheet(aoa);
+          ws['!cols'] = [{ wch: 8 }, { wch: 30 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
+          XLSX.utils.book_append_sheet(wb, ws, isGrade ? 'ปพ1_เกรด_ป1-ป6' : 'ปพ1_คะแนน_ป1-ป6');
+        });
+
+        XLSX.writeFile(wb, 'ปพ1_' + stu.student_id + '_' + stu.name.replace(/\s+/g, '_') + '.xlsx');
+        showToast('ดาวน์โหลดไฟล์ Excel ปพ.1 (แยกชีตเกรดและคะแนน) เรียบร้อยแล้ว');
+      }
+
       // ---------- Events ----------
       function bindEvents() {
         document.querySelectorAll('.nav-tab').forEach(function (b) {
@@ -2546,6 +2751,75 @@
 
         // Print & Export CSV
         document.getElementById('btn-print-porpor1').addEventListener('click', function () { window.print(); });
+        document.getElementById('btn-dash-export-excel').addEventListener('click', function () {
+          const list = getDashboardFilteredStudents();
+          if (list.length === 0) {
+            showToast('ไม่พบรายชื่อนักเรียนตามตัวกรองปัจจุบันสำหรับส่งออก');
+            return;
+          }
+          const scopeText = isAdminOrSuper()
+            ? (state.dashFilterGrade === 'all' ? 'ทุกชั้น' : 'ป.' + state.dashFilterGrade) + (state.dashFilterRoom === 'all' ? '' : '/' + state.dashFilterRoom)
+            : 'ป.' + state.currentUser.assignedGrade + '/' + state.currentUser.assignedRoom;
+          document.getElementById('export-scope-summary').innerHTML =
+            'กำลังจะส่งออกข้อมูลนักเรียน <strong>' + list.length + ' คน</strong> (' + escapeHtml(scopeText) + ') เรียงตามเลขประจำตัว 1 แถวต่อ 1 คน';
+          openModal('modal-export-excel');
+          refreshIcons();
+        });
+
+        document.getElementById('form-export-excel').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (typeof XLSX === 'undefined') {
+            showToast('ไม่สามารถโหลดตัวสร้างไฟล์ Excel ได้ กรุณาลองใหม่อีกครั้ง');
+            return;
+          }
+          const list = getDashboardFilteredStudents();
+          if (list.length === 0) {
+            showToast('ไม่พบรายชื่อนักเรียนสำหรับส่งออก');
+            return;
+          }
+          const scope = document.getElementById('export-grade-scope').value;
+          const mode = document.getElementById('export-data-mode').value;
+          const wb = XLSX.utils.book_new();
+
+          let gradesToExport = [];
+          if (scope === 'all6') {
+            gradesToExport = [1, 2, 3, 4, 5, 6];
+          } else if (scope === 'current') {
+            const uniq = {};
+            list.forEach(function (st) { uniq[Number(st.current_grade)] = true; });
+            gradesToExport = Object.keys(uniq).map(Number).sort(function (a, b) { return a - b; });
+          } else {
+            gradesToExport = [Number(scope)];
+          }
+
+          gradesToExport.forEach(function (g) {
+            const subList = (scope === 'current')
+              ? list.filter(function (st) { return Number(st.current_grade) === g; })
+              : list;
+            if (subList.length === 0) return;
+            if (mode === 'both' || mode === 'grade') {
+              XLSX.utils.book_append_sheet(wb, buildHorizontalMatrixSheet(subList, g, 'grade'), 'เกรด_ป' + g);
+            }
+            if (mode === 'both' || mode === 'score') {
+              XLSX.utils.book_append_sheet(wb, buildHorizontalMatrixSheet(subList, g, 'score'), 'คะแนน_ป' + g);
+            }
+          });
+
+          const roomTag = isAdminOrSuper()
+            ? (state.dashFilterGrade === 'all' ? 'ทุกชั้น' : 'ป' + state.dashFilterGrade + (state.dashFilterRoom === 'all' ? '' : '-' + state.dashFilterRoom))
+            : 'ป' + state.currentUser.assignedGrade + '-' + state.currentUser.assignedRoom;
+          const scopeTag = scope === 'all6' ? 'ป1-ป6' : (scope === 'current' ? 'ชั้นปัจจุบัน' : 'ป' + scope);
+          XLSX.writeFile(wb, 'ผลการเรียน_' + roomTag + '_' + scopeTag + '.xlsx');
+          closeModal('modal-export-excel');
+          showToast('ดาวน์โหลดไฟล์ Excel ยกห้อง (.xlsx) เรียบร้อยแล้ว');
+        });
+
+        document.getElementById('btn-export-porpor1-excel').addEventListener('click', function () {
+          const stu = state.students.find(function (s) { return s.student_id === state.activeStudentId; });
+          if (!stu) return;
+          exportStudentPorPor1Excel(stu);
+        });
+
         document.getElementById('btn-export-csv').addEventListener('click', function () {
           const stu = state.students.find(function (s) { return s.student_id === state.activeStudentId; });
           if (!stu) return;
