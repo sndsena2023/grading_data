@@ -2092,23 +2092,26 @@
         const ayGlobalInput = document.getElementById('admin-global-academic-year');
         if (ayGlobalInput) ayGlobalInput.value = state.currentAcademicYear || '2569';
 
-        // Backfill Mode Card
+        const isSuper = isSuperAdmin();
+
+        // Backfill Mode Card (Super Admin Only — preserve super-admin-only & hidden)
         const bfCard = document.getElementById('admin-backfill-card');
         const bfDesc = document.getElementById('admin-backfill-desc');
         const bfBtn = document.getElementById('btn-toggle-backfill');
-        if (state.allowTeacherBackfill) {
-          bfCard.className = 'mb-4 p-4 rounded-xl border border-emerald-300 bg-emerald-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        if (!isSuper) {
+          bfCard.className = 'super-admin-only hidden';
+        } else if (state.allowTeacherBackfill) {
+          bfCard.className = 'super-admin-only mb-4 p-4 rounded-xl border border-emerald-300 bg-emerald-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
           bfDesc.textContent = 'สถานะ: เปิดใช้งานอยู่ — ครูประจำชั้นสามารถกรอกคะแนนย้อนหลังของนักเรียนในห้องตนเองได้ (ทุกการแก้ไขถูกเก็บใน Audit Log และห้ามลบคะแนนเดิม)';
           bfBtn.className = 'px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0 self-start sm:self-auto';
           bfBtn.textContent = 'ปิดสิทธิ์กรอกย้อนหลัง (กลับสู่โหมดปกติ)';
         } else {
-          bfCard.className = 'mb-4 p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          bfCard.className = 'super-admin-only mb-4 p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
           bfDesc.textContent = 'สถานะ: ปิดอยู่ (โหมดปกติ) — ครูประจำชั้นกรอกได้เฉพาะชั้นปีปัจจุบันของตนเองเท่านั้น';
           bfBtn.className = 'px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0 self-start sm:self-auto';
           bfBtn.textContent = 'เปิดสิทธิ์ชั่วคราวให้ครูกรอกย้อนหลัง';
         }
         // Year Lock Cards (Admin = ล็อกได้อย่างเดียว, Super Admin = ล็อก/ปลดล็อกได้)
-        const isSuper = isSuperAdmin();
         const grid = document.getElementById('admin-locks-grid');
         grid.innerHTML = GRADES.map(function (g) {
           const locked = Boolean(state.yearLocks[g]);
@@ -3197,14 +3200,18 @@
           showToast('เข้าสู่ระบบสำเร็จ: ' + found.fullName);
         });
 
-        // Toggle Temporary Teacher Backfill Mode
+        // Toggle Temporary Teacher Backfill Mode (Super Admin Only)
         document.getElementById('btn-toggle-backfill').addEventListener('click', async function () {
+          if (!isSuperAdmin()) {
+            showToast('เฉพาะ Super Admin เท่านั้นที่เปิด/ปิดสิทธิ์กรอกย้อนหลังได้');
+            return;
+          }
           const nextVal = !Boolean(state.allowTeacherBackfill);
           state.allowTeacherBackfill = nextVal;
           state.auditLogs.unshift({
             timestamp: formatThaiTimestamp(new Date()),
             actor: state.currentUser.username,
-            role: 'admin',
+            role: state.currentUser.role,
             action: 'TOGGLE_BACKFILL_MODE',
             studentId: '-',
             gradeLevel: 'ALL',
