@@ -160,6 +160,10 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div id="dash-role-info"></div>
         <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="dash-search-input" type="text" placeholder="ค้นหาชื่อ / เลขประจำตัว..." class="w-52 sm:w-56 rounded-lg border border-slate-300 bg-slate-50 pl-9 pr-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
           <select id="dash-filter-grade" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="all">ทุกชั้น (ป.1–ป.6)</option>
             <option value="1">ชั้น ป.1</option>
@@ -903,6 +907,7 @@
         dashFilterGrade: 'all',
         dashFilterRoom: 'all',
         dashFilterStatus: 'active',
+        dashSearchQuery: '',
         porpor1StatusFilter: 'all',
         students: [],
         teachers: [],
@@ -1071,16 +1076,24 @@
       // ---------- Persistence ----------
       function saveLocal() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            apiUrl: state.apiUrl,
-            students: state.students,
-            teachers: state.teachers,
-            currentAcademicYear: state.currentAcademicYear,
-            allowTeacherBackfill: state.allowTeacherBackfill,
-            curriculumByGrade: state.curriculumByGrade,
-            yearLocks: state.yearLocks,
-            auditLogs: state.auditLogs
-          }));
+          if (state.apiUrl) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              apiUrl: state.apiUrl,
+              currentAcademicYear: state.currentAcademicYear,
+              allowTeacherBackfill: state.allowTeacherBackfill
+            }));
+          } else {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              apiUrl: state.apiUrl,
+              students: state.students,
+              teachers: state.teachers,
+              currentAcademicYear: state.currentAcademicYear,
+              allowTeacherBackfill: state.allowTeacherBackfill,
+              curriculumByGrade: state.curriculumByGrade,
+              yearLocks: state.yearLocks,
+              auditLogs: state.auditLogs
+            }));
+          }
         } catch (e) {}
       }
 
@@ -1594,10 +1607,12 @@
             '<div class="flex items-center gap-3"><span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">ป.' + state.currentUser.assignedGrade + '/' + state.currentUser.assignedRoom + '</span><div><h2 class="text-base font-bold text-slate-900">' + escapeHtml(state.currentUser.fullName) + '</h2><p class="text-xs text-slate-500">กรอกคะแนนได้เฉพาะห้อง ป.' + state.currentUser.assignedGrade + '/' + state.currentUser.assignedRoom + ' และดูผลการเรียนย้อนหลังแบบอ่านอย่างเดียว</p></div></div>';
         }
 
+        const q = (state.dashSearchQuery || '').trim().toLowerCase();
         const filtered = visible.filter(function (s) {
           if (state.dashFilterStatus !== 'all' && getStudentStatus(s) !== state.dashFilterStatus) return false;
           if (isAdmin && state.dashFilterGrade !== 'all' && Number(s.current_grade) !== Number(state.dashFilterGrade)) return false;
           if (isAdmin && state.dashFilterRoom !== 'all' && Number(s.current_room) !== Number(state.dashFilterRoom)) return false;
+          if (q && String(s.student_id).toLowerCase().indexOf(q) === -1 && String(s.name).toLowerCase().indexOf(q) === -1) return false;
           return true;
         });
 
@@ -1854,11 +1869,22 @@
         }).join('');
 
         const sum = computeStudentSummary(stu);
-        const subjectNames = stu.years[1].subjects.map(function (s) { return { name: s.name, type: s.type }; });
+        const subjectMetaList = [];
+        const seenNames = {};
+        GRADES.forEach(function (g) {
+          ((stu.years[g] && stu.years[g].subjects) || []).forEach(function (sub) {
+            const key = String(sub.name || '').trim();
+            if (key && !seenNames[key]) {
+              seenNames[key] = true;
+              subjectMetaList.push({ name: key, type: sub.type });
+            }
+          });
+        });
 
-        const rowsHtml = subjectNames.map(function (meta, idx) {
+        const rowsHtml = subjectMetaList.map(function (meta) {
           const cells = GRADES.map(function (g) {
-            const sub = stu.years[g].subjects[idx];
+            const list = (stu.years[g] && stu.years[g].subjects) || [];
+            const sub = list.find(function (x) { return String(x.name || '').trim() === meta.name; });
             if (!sub) return '<td class="border border-slate-300 py-1.5 text-center text-xs">-</td>';
             const gp = scoreToGrade(sub.score);
             return '<td class="border border-slate-300 py-1.5 px-1 text-center tabular-nums"><div class="text-xs font-bold">' + (gp !== null ? gp : '-') + '</div><div class="text-[10px] text-slate-500">' + (sub.score !== '' ? sub.score : '-') + '</div></td>';
@@ -2447,10 +2473,12 @@
       function getDashboardFilteredStudents() {
         const isAdmin = isAdminOrSuper();
         const visible = getVisibleStudents();
+        const q = (state.dashSearchQuery || '').trim().toLowerCase();
         return visible.filter(function (s) {
           if (state.dashFilterStatus !== 'all' && getStudentStatus(s) !== state.dashFilterStatus) return false;
           if (isAdmin && state.dashFilterGrade !== 'all' && Number(s.current_grade) !== Number(state.dashFilterGrade)) return false;
           if (isAdmin && state.dashFilterRoom !== 'all' && Number(s.current_room) !== Number(state.dashFilterRoom)) return false;
+          if (q && String(s.student_id).toLowerCase().indexOf(q) === -1 && String(s.name).toLowerCase().indexOf(q) === -1) return false;
           return true;
         }).slice().sort(function (a, b) {
           if (Number(a.current_grade) !== Number(b.current_grade)) return Number(a.current_grade) - Number(b.current_grade);
@@ -2638,6 +2666,11 @@
           renderDashboard();
           refreshIcons();
         });
+        document.getElementById('dash-search-input').addEventListener('input', function (e) {
+          state.dashSearchQuery = e.target.value;
+          renderDashboard();
+          refreshIcons();
+        });
         document.getElementById('porpor1-status-filter').addEventListener('change', function (e) {
           state.porpor1StatusFilter = e.target.value;
           renderPorPor1();
@@ -2804,43 +2837,73 @@
           let savedGrades = [];
           let failedMsgs = [];
 
-          for (let i = 0; i < gradesToSave.length; i++) {
-            const g = gradesToSave[i];
-            const perm = canEditGrade(stu, g);
-            if (!perm.editable) continue;
-            const yObj = stu.years[g];
-            if (lbl) lbl.textContent = 'กำลังบันทึก ป.' + g + ' (' + (i + 1) + '/' + gradesToSave.length + ')...';
-
-            if (perm.isAdminOverride) {
-              state.auditLogs.unshift({
-                timestamp: formatThaiTimestamp(new Date()),
-                actor: state.currentUser.username,
-                role: state.currentUser.role,
-                action: 'SUPER_ADMIN_OVERRIDE_GRADE',
+          if (state.apiUrl && gradesToSave.length > 1) {
+            if (lbl) lbl.textContent = 'กำลังบันทึก ' + gradesToSave.length + ' ชั้นปีพร้อมกัน...';
+            const batchItems = gradesToSave.map(function (g) {
+              const yObj = stu.years[g];
+              return {
                 studentId: stu.student_id,
                 gradeLevel: g,
-                detail: 'แก้ไขคะแนนชั้น ป.' + g + ' (ที่ล็อกแล้ว) ของ ' + stu.name
+                academicYear: yObj.academicYear,
+                subjects: yObj.subjects,
+                evaluation: { reading: yObj.reading, characteristics: yObj.characteristics, activities: yObj.activities }
+              };
+            });
+            try {
+              const res = await callSheetsApi({ action: 'saveStudentGradesBatch', items: batchItems });
+              gradesToSave.forEach(function (g) {
+                delete state.dirtyGrades[stu.student_id + '_P' + g];
               });
+              savedGrades = res.saved || gradesToSave.map(function (g) { return 'ป.' + g; });
+              if (Array.isArray(res.failed) && res.failed.length > 0) failedMsgs = res.failed;
+            } catch (batchErr) {
+              for (let i = 0; i < gradesToSave.length; i++) {
+                const g = gradesToSave[i];
+                const yObj = stu.years[g];
+                if (lbl) lbl.textContent = 'กำลังบันทึก ป.' + g + ' (' + (i + 1) + '/' + gradesToSave.length + ')...';
+                try {
+                  await callSheetsApi({
+                    action: 'saveStudentGrades',
+                    studentId: stu.student_id,
+                    gradeLevel: g,
+                    academicYear: yObj.academicYear,
+                    subjects: yObj.subjects,
+                    evaluation: { reading: yObj.reading, characteristics: yObj.characteristics, activities: yObj.activities }
+                  });
+                  delete state.dirtyGrades[stu.student_id + '_P' + g];
+                  savedGrades.push('ป.' + g);
+                } catch (err) {
+                  failedMsgs.push('ป.' + g + ': ' + err.message);
+                }
+              }
             }
+          } else {
+            for (let i = 0; i < gradesToSave.length; i++) {
+              const g = gradesToSave[i];
+              const perm = canEditGrade(stu, g);
+              if (!perm.editable) continue;
+              const yObj = stu.years[g];
+              if (lbl) lbl.textContent = 'กำลังบันทึก ป.' + g + ' (' + (i + 1) + '/' + gradesToSave.length + ')...';
 
-            if (state.apiUrl) {
-              try {
-                await callSheetsApi({
-                  action: 'saveStudentGrades',
-                  studentId: stu.student_id,
-                  gradeLevel: g,
-                  academicYear: yObj.academicYear,
-                  subjects: yObj.subjects,
-                  evaluation: { reading: yObj.reading, characteristics: yObj.characteristics, activities: yObj.activities }
-                });
+              if (state.apiUrl) {
+                try {
+                  await callSheetsApi({
+                    action: 'saveStudentGrades',
+                    studentId: stu.student_id,
+                    gradeLevel: g,
+                    academicYear: yObj.academicYear,
+                    subjects: yObj.subjects,
+                    evaluation: { reading: yObj.reading, characteristics: yObj.characteristics, activities: yObj.activities }
+                  });
+                  delete state.dirtyGrades[stu.student_id + '_P' + g];
+                  savedGrades.push('ป.' + g);
+                } catch (err) {
+                  failedMsgs.push('ป.' + g + ': ' + err.message);
+                }
+              } else {
                 delete state.dirtyGrades[stu.student_id + '_P' + g];
                 savedGrades.push('ป.' + g);
-              } catch (err) {
-                failedMsgs.push('ป.' + g + ': ' + err.message);
               }
-            } else {
-              delete state.dirtyGrades[stu.student_id + '_P' + g];
-              savedGrades.push('ป.' + g);
             }
           }
 
@@ -3081,10 +3144,20 @@
           if (list.length === 0) return;
 
           const newRecords = list.map(function (item) {
+            const existing = state.students.find(function (x) { return String(x.student_id) === String(item.student_id); });
+            if (existing) {
+              existing.name = item.name;
+              existing.citizen_id = item.citizen_id || existing.citizen_id;
+              existing.dob = item.dob || existing.dob;
+              existing.current_grade = grade;
+              existing.current_room = room;
+              return existing;
+            }
             const rec = {
               student_id: item.student_id, name: item.name, citizen_id: item.citizen_id || '', dob: item.dob || '',
               start_year: startYear, current_grade: grade, current_room: room,
               school: 'โรงเรียนเสนาบดี', affiliation: 'กองการศึกษาเทศบาลเมืองเสนา',
+              status: 'active',
               years: buildYearsForStudent(startYear, 0, null, room)
             };
             state.students.push(rec);
